@@ -1,0 +1,30 @@
+[
+  {
+    "id": "warehouse",
+    "title": "iot-warehouse",
+    "repo": "https://github.com/hstkwow/iot-warehouse",
+    "topic": "IoT Systems",
+    "summary": "IoT warehouse management system: Spring Boot backend, Vue frontend, ESP32 firmware and WeChat miniapp",
+    "tags": [
+      "Vue"
+    ],
+    "stars": 2,
+    "language": "Vue",
+    "readme": "assets/data/project-readmes/warehouse.json",
+    "version": "cd95076eda"
+  },
+  {
+    "id": "rasterizer",
+    "title": "Tinyrenderer",
+    "repo": "https://github.com/hstkwow/Tinyrenderer",
+    "topic": "Computer Graphics",
+    "summary": "",
+    "tags": [
+      "C++"
+    ],
+    "stars": 3,
+    "language": "C++",
+    "readme": "assets/data/project-readmes/rasterizer.json",
+    "version": "ee00f183f0"
+  }
+]

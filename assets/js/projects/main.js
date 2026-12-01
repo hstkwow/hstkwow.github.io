@@ -1,9 +1,16 @@
 // Project metadata and README snapshots are refreshed at build time.
 import '../core/site.js';
 import { $, escapeHTML as esc } from '../core/dom.js';
-import projects from '../../data/projects.js';
+let projects = [];
+try {
+  const response = await fetch(new URL('../../data/projects.json', import.meta.url), { cache: 'no-cache' });
+  if (!response.ok) throw Error(response.status);
+  projects = await response.json();
+} catch {
+  $('detail').textContent = 'Projects could not be loaded. Please refresh to try again.';
+}
 
-let topic = 'All projects', revision = 0;
+let revision = 0;
 const requested = () => new URL(location.href).searchParams.get('project');
 let selected = requested();
 const bodies = new Map();
@@ -17,15 +24,8 @@ function choose(id) {
 
 async function render() {
   const version = ++revision;
-  $('filters').replaceChildren();
-  for (const label of ['All projects', ...new Set(projects.map(p => p.topic))]) {
-    const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
-    button.setAttribute('aria-pressed', String(topic === label));
-    button.onclick = () => { topic = label; selected = null; render(); };
-    $('filters').append(button);
-  }
   const query = $('search').value.trim().toLowerCase();
-  const matches = projects.filter(p => (topic === 'All projects' || p.topic === topic) && [p.title, p.summary, p.topic, ...p.tags].join(' ').toLowerCase().includes(query));
+  const matches = projects.filter(p => [p.title, p.summary, p.topic, ...p.tags].join(' ').toLowerCase().includes(query));
   $('count').textContent = `${matches.length} ${matches.length === 1 ? 'project' : 'projects'}`;
   $('paper-links').replaceChildren();
   for (const project of matches) {
@@ -60,5 +60,5 @@ $('detail').addEventListener('click', e => {
   if (url.origin === location.origin && url.pathname === location.pathname && !url.hash) { e.preventDefault(); choose(url.searchParams.get('project')); }
 });
 $('search').addEventListener('input', render);
-addEventListener('popstate', () => { selected = requested(); topic = 'All projects'; $('search').value = ''; render(); });
+addEventListener('popstate', () => { selected = requested(); $('search').value = ''; render(); });
 render();
