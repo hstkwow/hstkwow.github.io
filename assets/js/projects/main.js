@@ -15,6 +15,26 @@ const requested = () => new URL(location.href).searchParams.get('project');
 let selected = requested();
 const bodies = new Map();
 const toc = $('project-toc');
+let headings = [], tocQueued = false;
+function updateToc() {
+  tocQueued = false;
+  if (!headings.length) return;
+  let current = headings[0].id;
+  for (const heading of headings) {
+    if (heading.getBoundingClientRect().top <= 132) current = heading.id;
+    else break;
+  }
+  for (const link of toc.querySelectorAll('a')) {
+    const active = link.dataset.target === current;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+addEventListener('scroll', () => {
+  if (!tocQueued) { tocQueued = true; requestAnimationFrame(updateToc); }
+}, { passive: true });
+addEventListener('resize', updateToc);
 
 function choose(id) {
   const url = new URL(location.href); url.hash = '';
@@ -33,7 +53,7 @@ async function render() {
     button.setAttribute('aria-current', String(selected === project.id));
     button.onclick = () => choose(project.id); $('paper-links').append(button);
   }
-  toc.replaceChildren();
+  toc.replaceChildren(); headings = [];
   const project = matches.find(p => p.id === selected);
   document.title = project ? `${project.title} · Projects · HSTK` : 'Projects · HSTK';
   if (!project) {
@@ -46,9 +66,14 @@ async function render() {
     const body = await bodies.get(project.id);
     if (version !== revision) return;
     const container = $('detail').querySelector('.markdown-body'); container.innerHTML = body.html; container.removeAttribute('aria-busy');
-    for (const heading of body.toc) {
-      const a = document.createElement('a'); a.href = '#' + encodeURIComponent(heading.id); a.textContent = heading.title; toc.append(a);
+    headings = [...container.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h => h.id);
+    for (const heading of headings) {
+      const a = document.createElement('a'); a.href = '#' + encodeURIComponent(heading.id);
+      a.textContent = heading.textContent; a.dataset.target = heading.id;
+      a.className = 'toc-level-' + heading.tagName.slice(1); toc.append(a);
     }
+    updateToc();
+    container.addEventListener('load', updateToc, true);
   } catch {
     if (version === revision) $('detail').querySelector('.markdown-body').textContent = 'README could not be loaded. Open GitHub to view the documentation.';
   }

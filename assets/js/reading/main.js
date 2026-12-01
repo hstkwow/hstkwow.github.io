@@ -233,7 +233,7 @@ function updateActiveToc() {
 function buildToc(container) {
   const toc = $('toc-links');
   toc.replaceChildren();
-  activeHeadings = [...container.querySelectorAll('h1,h2,h3,h4')].filter(h => h.id);
+  activeHeadings = [...container.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h => h.id);
   for (const heading of activeHeadings) {
     const a = document.createElement('a');
     a.href = '#' + encodeURIComponent(heading.id);
