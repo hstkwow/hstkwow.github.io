@@ -48,6 +48,10 @@ async function render() {
   const matches = projects.filter(p => [p.title, p.summary, p.topic, ...p.tags].join(' ').toLowerCase().includes(query));
   $('count').textContent = `${matches.length} ${matches.length === 1 ? 'project' : 'projects'}`;
   $('paper-links').replaceChildren();
+  const all = document.createElement('button'); all.type = 'button'; all.textContent = 'All projects';
+  all.setAttribute('aria-current', String(!selected));
+  all.onclick = () => { $('search').value = ''; choose(null); };
+  $('paper-links').append(all);
   for (const project of matches) {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = project.title;
     button.setAttribute('aria-current', String(selected === project.id));
@@ -61,7 +65,7 @@ async function render() {
     $('detail').innerHTML = `<div class="project-index">${matches.map(p => `<a class="project-item" href="projects.html?project=${encodeURIComponent(p.id)}"><h2>${esc(p.title)}</h2>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<div class="project-meta"><span>${esc(p.language || p.topic)}</span><span>★ ${esc(p.stars)}</span></div></a>`).join('') || '<p class="empty">No matching projects.</p>'}</div>`;
     return;
   }
-  $('detail').innerHTML = `<article class="project-entry"><a class="back-library" href="projects.html">← All projects</a><header class="project-header"><div class="project-title-row"><h2>${esc(project.title)}</h2><div class="project-meta"><span>${esc(project.language)}</span><span>★ ${esc(project.stars)}</span><a href="${esc(project.repo)}" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>${project.summary ? `<p>${esc(project.summary)}</p>` : ''}</header><div class="markdown-body" aria-busy="true">Loading README…</div></article>`;
+  $('detail').innerHTML = `<article class="project-entry"><header class="project-header"><div class="project-title-row"><h2>${esc(project.title)}</h2><div class="project-meta"><span>${esc(project.language)}</span><span>★ ${esc(project.stars)}</span><a href="${esc(project.repo)}" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>${project.summary ? `<p>${esc(project.summary)}</p>` : ''}</header><div class="markdown-body" aria-busy="true">Loading README…</div></article>`;
   try {
     if (!bodies.has(project.id)) bodies.set(project.id, fetch(`${project.readme}?v=${project.version}`).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { bodies.delete(project.id); throw e; }));
     const body = await bodies.get(project.id);

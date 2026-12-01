@@ -37,7 +37,6 @@ body[data-page="Projects"] .toc .project-toc-entry { padding-left:calc(8px + var
 body[data-page="Projects"] .toc .project-toc-entry[style*="--depth: 0"] { font-weight:600; }
 
 body.project-detail .reading-head { display:none; }
-.project-entry .back-library { display:inline-block; margin:0 0 10px; font:11px/1.5 var(--font-sans); }
 .project-title-row { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; }
 .project-title-row h2 { margin:0; font-size:clamp(21px,2vw,27px); }
 .project-title-row .project-meta { gap:12px; font-size:11px; }
