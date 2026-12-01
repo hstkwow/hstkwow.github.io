@@ -1,11 +1,11 @@
 {
   "projects": [
     {
-      "name": "hstkwow.github.io",
-      "url": "https://github.com/hstkwow/hstkwow.github.io",
-      "description": "My personal website, projects, and research reading notes.",
-      "stars": 3,
-      "language": "JavaScript"
+      "name": "iot-warehouse",
+      "url": "https://github.com/hstkwow/iot-warehouse",
+      "description": "IoT warehouse management system: Spring Boot backend, Vue frontend, ESP32 firmware and WeChat miniapp",
+      "stars": 2,
+      "language": "Vue"
     },
     {
       "name": "Tinyrenderer",
