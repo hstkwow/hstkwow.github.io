@@ -29,3 +29,9 @@ body[data-page="Projects"] .paper-links button[aria-current="true"] { background
  body[data-page="Projects"] .docs { grid-template-columns:minmax(0,1fr); gap:22px; }
  body[data-page="Projects"] .paper-links { display:flex; flex-wrap:wrap; gap:6px 14px; }
 }
+
+.project-search { display:flex; align-items:center; gap:6px; border-bottom:1px solid var(--line); margin-bottom:12px; }
+body[data-page="Projects"] .project-search input { flex:1; min-width:0; width:0; margin:0; padding:8px 0; border:0; font-size:12px; }
+.project-search #count { flex:none; color:var(--muted); white-space:nowrap; font:10px/1.5 var(--font-sans); }
+body[data-page="Projects"] .toc .project-toc-entry { padding-left:calc(8px + var(--depth,0) * 12px); font-size:12px; }
+body[data-page="Projects"] .toc .project-toc-entry[style*="--depth: 0"] { font-weight:600; }

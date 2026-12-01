@@ -44,7 +44,9 @@ function choose(id) {
 
 async function render() {
   const version = ++revision;
-  const matches = projects;
+  const query = $('search').value.trim().toLowerCase();
+  const matches = projects.filter(p => [p.title, p.summary, p.topic, ...p.tags].join(' ').toLowerCase().includes(query));
+  $('count').textContent = `${matches.length} ${matches.length === 1 ? 'project' : 'projects'}`;
   $('paper-links').replaceChildren();
   for (const project of matches) {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = project.title;
@@ -65,10 +67,12 @@ async function render() {
     if (version !== revision) return;
     const container = $('detail').querySelector('.markdown-body'); container.innerHTML = body.html; container.removeAttribute('aria-busy');
     headings = [...container.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h => h.id);
+    const baseLevel = Math.min(...headings.map(h => Number(h.tagName.slice(1))));
     for (const heading of headings) {
       const a = document.createElement('a'); a.href = '#' + encodeURIComponent(heading.id);
       a.textContent = heading.textContent; a.dataset.target = heading.id;
-      a.className = 'toc-level-' + heading.tagName.slice(1); toc.append(a);
+      a.className = 'project-toc-entry';
+      a.style.setProperty('--depth', Number(heading.tagName.slice(1)) - baseLevel); toc.append(a);
     }
     updateToc();
     container.addEventListener('load', updateToc, true);
@@ -82,5 +86,6 @@ $('detail').addEventListener('click', e => {
   const url = new URL(a.href, location.href);
   if (url.origin === location.origin && url.pathname === location.pathname && !url.hash) { e.preventDefault(); choose(url.searchParams.get('project')); }
 });
+$('search').addEventListener('input', render);
 addEventListener('popstate', () => { selected = requested(); render(); });
 render();
