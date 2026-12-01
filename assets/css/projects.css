@@ -16,3 +16,16 @@ body[data-page="Projects"] .project-entry::before { content:none; }
 .project-entry .markdown-body table { display:block; max-width:100%; overflow-x:auto; }
 .project-entry .markdown-body { min-width:0; overflow-wrap:anywhere; }
 body[data-page="Projects"] .toc a { overflow-wrap:anywhere; }
+
+/* A narrow project switcher leaves the README in focus. */
+body[data-page="Projects"] .docs { grid-template-columns:160px minmax(0,1fr) 170px; gap:28px; }
+body[data-page="Projects"] .library { padding-right:0; }
+body[data-page="Projects"] .paper-links { margin:8px 0 0; padding:0; border:0; gap:3px; }
+body[data-page="Projects"] .paper-links button { margin:0; padding:7px 8px; border-radius:0; background:none; font:400 12px/1.5 var(--font-sans); overflow-wrap:anywhere; }
+body[data-page="Projects"] .paper-links button:hover { background:none; color:var(--ink); }
+body[data-page="Projects"] .paper-links button[aria-current="true"] { background:none; color:var(--accent); }
+@media(max-width:1050px) { body[data-page="Projects"] .docs { grid-template-columns:150px minmax(0,1fr); gap:24px; } }
+@media(max-width:760px) {
+ body[data-page="Projects"] .docs { grid-template-columns:minmax(0,1fr); gap:22px; }
+ body[data-page="Projects"] .paper-links { display:flex; flex-wrap:wrap; gap:6px 14px; }
+}

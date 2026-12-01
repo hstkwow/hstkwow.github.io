@@ -44,9 +44,7 @@ function choose(id) {
 
 async function render() {
   const version = ++revision;
-  const query = $('search').value.trim().toLowerCase();
-  const matches = projects.filter(p => [p.title, p.summary, p.topic, ...p.tags].join(' ').toLowerCase().includes(query));
-  $('count').textContent = `${matches.length} ${matches.length === 1 ? 'project' : 'projects'}`;
+  const matches = projects;
   $('paper-links').replaceChildren();
   for (const project of matches) {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = project.title;
@@ -84,6 +82,5 @@ $('detail').addEventListener('click', e => {
   const url = new URL(a.href, location.href);
   if (url.origin === location.origin && url.pathname === location.pathname && !url.hash) { e.preventDefault(); choose(url.searchParams.get('project')); }
 });
-$('search').addEventListener('input', render);
-addEventListener('popstate', () => { selected = requested(); $('search').value = ''; render(); });
+addEventListener('popstate', () => { selected = requested(); render(); });
 render();
