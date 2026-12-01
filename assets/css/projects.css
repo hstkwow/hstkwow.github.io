@@ -5,7 +5,7 @@
 .project-item p,.project-header>p { margin:0 0 12px; color:var(--muted); font-size:14px; line-height:1.8; }
 .project-meta { display:flex; flex-wrap:wrap; gap:16px; color:var(--muted); font:12px/1.6 var(--font-sans,system-ui); }
 .project-item:hover { color:inherit; background:none; }
-.project-header { display:block; padding:0 0 22px; margin:0 0 20px; border:0; border-bottom:1px solid var(--line-soft); }
+.project-header { display:block; padding:0 0 14px; margin:0 0 16px; border:0; border-bottom:1px solid var(--line-soft); }
 body[data-page="Projects"] .project-entry { padding:0; counter-increment:none; }
 body[data-page="Projects"] .project-entry::before { content:none; }
 .project-entry .markdown-body { max-width:100%; }
@@ -35,3 +35,10 @@ body[data-page="Projects"] .project-search input { flex:1; min-width:0; width:0;
 .project-search #count { flex:none; color:var(--muted); white-space:nowrap; font:10px/1.5 var(--font-sans); }
 body[data-page="Projects"] .toc .project-toc-entry { padding-left:calc(8px + var(--depth,0) * 12px); font-size:12px; }
 body[data-page="Projects"] .toc .project-toc-entry[style*="--depth: 0"] { font-weight:600; }
+
+body.project-detail .reading-head { display:none; }
+.project-entry .back-library { display:inline-block; margin:0 0 10px; font:11px/1.5 var(--font-sans); }
+.project-title-row { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; }
+.project-title-row h2 { margin:0; font-size:clamp(21px,2vw,27px); }
+.project-title-row .project-meta { gap:12px; font-size:11px; }
+.project-header>p { margin:8px 0 0; font-size:13px; line-height:1.65; }
