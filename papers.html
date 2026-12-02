@@ -20,7 +20,8 @@
 <link rel="modulepreload" href="assets/js/reading/math.js">
 <link rel="modulepreload" href="assets/js/core/dom.js">
 <link rel="stylesheet" href="assets/css/base.css?v=7b593f2485">
-<link rel="stylesheet" href="assets/css/reading.css?v=20261125">
+<link rel="stylesheet" href="assets/css/reading.css?v=bfd6e84958">
+<link rel="stylesheet" href="assets/css/documents.css?v=eca512de77">
 </head>
 <body data-page="Blog">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -54,13 +55,11 @@
   <div id="main-content" class="docs">
     <aside class="library" aria-label="Blog navigation">
       <div class="sticky">
-        <label class="label" for="search">Search</label>
-        <input id="search" type="search" placeholder="Search posts…">
+        <div class="library-search"><input id="search" type="search" placeholder="Search…" aria-label="Search posts"><span id="count" role="status" aria-live="polite"></span></div>
         <div class="label">Browse</div>
         <div id="filters" class="filters"></div>
         <div class="label" id="tag-label">Tags</div>
         <div id="tag-filter" role="group" aria-labelledby="tag-label"></div>
-        <p id="count" class="count" role="status" aria-live="polite"></p>
         <div id="paper-links" class="paper-links"></div>
       </div>
     </aside>
