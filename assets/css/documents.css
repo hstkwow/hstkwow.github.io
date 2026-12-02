@@ -3,9 +3,6 @@ body:is([data-page="Projects"],[data-page="Blog"]) main { max-width:none; paddin
 body:is([data-page="Projects"],[data-page="Blog"]) .markdown-body { width:100%; max-width:none; }
 body:is([data-page="Projects"],[data-page="Blog"]) .docs { grid-template-columns:150px minmax(0,1fr) 150px; gap:22px; }
 body:is([data-page="Projects"],[data-page="Blog"]) .library { padding-right:0; }
-.library-search { display:flex; align-items:center; gap:6px; margin-bottom:16px; border-bottom:1px solid var(--line); }
-body:is([data-page="Projects"],[data-page="Blog"]) .library-search input { flex:1; min-width:0; width:0; margin:0; padding:8px 0; border:0; font:12px/1.6 var(--font-sans); }
-.library-search #count { flex:none; margin:0; color:var(--muted); white-space:nowrap; font:10px/1.5 var(--font-sans); }
 body:is([data-page="Projects"],[data-page="Blog"]) .paper-links { margin:8px 0 0; padding:0; border:0; gap:3px; }
 body:is([data-page="Projects"],[data-page="Blog"]) .paper-links button { margin:0; padding:7px 8px; border-radius:0; background:none; font:400 12px/1.5 var(--font-sans); overflow-wrap:anywhere; }
 body:is([data-page="Projects"],[data-page="Blog"]) .paper-links button:hover { background:none; color:var(--ink); }

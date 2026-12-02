@@ -1,12 +1,12 @@
 // Blog collection and article viewer.
 import '../core/site.js';
 import { $, escapeHTML, idle } from '../core/dom.js';
-import { loadManifest, loadNote, loadSearch } from '../core/data.js';
+import { loadManifest, loadNote } from '../core/data.js';
 import { typeset, clearMath, prefetchMath } from './math.js';
 import { openImage } from './lightbox.js';
 import { scramble } from '../core/fx.js';
 
-let notes = [], firstView = true, fullText = null, category = 'all', selected = null, revision = 0;
+let notes = [], firstView = true, category = 'all', selected = null, revision = 0;
 let activeHeadings = [], tocQueued = false;
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
@@ -43,11 +43,9 @@ let activeTag = '';
 const tags = note => note.tags.map(t => '<span>' + escapeHTML(t) + '</span>').join('');
 
 function candidates() {
-  const query = $('search').value.trim().toLowerCase();
   return notes.filter(n =>
     (category === 'all' || n.kind === category)
     && (!activeTag || n.tags.includes(activeTag))
-    && [n.id, n.title, n.topic, n.summary, ...n.tags, fullText?.[n.id] || ''].join(' ').toLowerCase().includes(query)
   );
 }
 
@@ -81,7 +79,7 @@ function updateList() {
   }
 
   const matches = candidates();
-  $('count').textContent = `${matches.length} ${matches.length === 1 ? 'post' : 'posts'}`;
+
   $('paper-links').replaceChildren();
   for (const note of matches) {
     const b = document.createElement('button');
@@ -270,7 +268,7 @@ function overview({ push = false } = {}) {
   updateList();
   $('toc-links').replaceChildren();
   const matches = candidates();
-  const filtered = category !== 'all' || activeTag || $('search').value.trim();
+  const filtered = category !== 'all' || activeTag;
   $('detail').innerHTML = `<header class="blog-intro"><p class="eyebrow">THE JOURNAL</p><h1>Blog</h1><p>Ideas, experiments, and notes along the way.</p></header><div class="collection-heading"><h2>${escapeHTML(activeTag || kindLabel(category))}</h2><span>${matches.length} ${matches.length === 1 ? 'post' : 'posts'}</span></div><div class="note-cards">${matches.map(note => `<a class="note-card" data-id="${escapeHTML(note.id)}" href="papers.html?note=${encodeURIComponent(note.id)}"><div class="blog-entry-meta"><span class="entry-kind">${escapeHTML(kindLabel(note.kind))} · ${escapeHTML(note.topic)}</span>${postDate(note) ? `<time datetime="${escapeHTML(note.date || note.started_at)}">${escapeHTML(postDate(note))}</time>` : ''}</div><h3><span>${escapeHTML(note.title)}</span><span class="card-arrow" aria-hidden="true">→</span></h3>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="blog-entry-foot"><div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><span>${note.minutes} min read</span></div></a>`).join('')}</div>${matches.length ? '' : `<div class="blog-empty"><h3>${filtered ? 'No matching posts' : 'New stories are on the way'}</h3><p>${filtered ? 'Try another keyword or choose All posts and All tags.' : 'Future articles will appear here.'}</p></div>`}`;
   if (firstView) scramble($('detail').querySelector('.eyebrow'), 700);
   firstView = false;
@@ -278,7 +276,6 @@ function overview({ push = false } = {}) {
 
 function route() {
   const u = new URL(location.href), id = u.searchParams.get('note');
-  $('search').value = '';
   activeTag = u.searchParams.get('tag') || '';
   if (!id) {
     const view = u.searchParams.get('view');
@@ -313,7 +310,6 @@ $('detail').addEventListener('click', e => {
   const hit = noteFromLink(a);
   if (!hit) return;
   e.preventDefault();
-  $('search').value = '';
   if (hit.note) select(hit.note, { anchor: hit.anchor, scroll: true });
   else { history.pushState({}, '', hit.overview); route(); window.scrollTo({ top: 0 }); }
 });
@@ -345,10 +341,6 @@ document.addEventListener('focusin', prefetch);
   new MutationObserver(update).observe($('detail'), { childList: true, subtree: true });
 })();
 
-$('search').addEventListener('input', () => {
-  overview({ push: Boolean(selected) });
-  if (!fullText) loadSearch().then(t => { fullText = t; if (!selected) overview(); });
-});
 addEventListener('popstate', route);
 addEventListener('hashchange', () => jump(decodeURIComponent(location.hash.slice(1))));
 
