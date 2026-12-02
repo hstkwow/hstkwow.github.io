@@ -15,10 +15,7 @@
   transition: transform .08s linear;
 }
 
-/* Overview hides the right-hand TOC column so index entries breathe cleanly */
-.reading-overview .toc {
-  display: none;
-}
+
 
 /* Inline tag index in Blog sidebar */
 body[data-page="Blog"] #tag-filter {

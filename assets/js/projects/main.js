@@ -2,6 +2,8 @@
 import '../core/site.js';
 import { $, escapeHTML as esc } from '../core/dom.js';
 import { scramble } from '../core/fx.js';
+import { mountCollection, collectionHeader, renderCollectionNav } from '../core/collection.js';
+mountCollection({ label: 'Projects', tocId: 'project-toc' });
 let projects = [];
 try {
   const response = await fetch(new URL('../../data/projects.json', import.meta.url), { cache: 'no-cache' });
@@ -46,22 +48,14 @@ function choose(id) {
 async function render() {
   const version = ++revision;
   const matches = projects;
-  $('paper-links').replaceChildren();
-  const all = document.createElement('button'); all.type = 'button'; all.textContent = 'All projects';
-  all.setAttribute('aria-current', String(!selected));
-  all.onclick = () => { choose(null); };
-  $('paper-links').append(all);
-  for (const project of matches) {
-    const button = document.createElement('button'); button.type = 'button'; button.textContent = project.title;
-    button.setAttribute('aria-current', String(selected === project.id));
-    button.onclick = () => choose(project.id); $('paper-links').append(button);
-  }
+  renderCollectionNav({ items: matches, selectedId: selected, allLabel: 'All projects', noun: 'project', onAll: () => choose(null), onSelect: project => choose(project.id) });
   toc.replaceChildren(); headings = [];
   const project = matches.find(p => p.id === selected);
   document.body.classList.toggle('project-detail', Boolean(project));
   document.title = project ? `${project.title} · Projects · HSTK` : 'Projects · HSTK';
   if (!project) {
-    $('detail').innerHTML = `<div class="project-index">${matches.map(p => `<a class="project-item" href="projects.html?project=${encodeURIComponent(p.id)}"><h2>${esc(p.title)}</h2>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<div class="project-meta"><span>${esc(p.language || p.topic)}</span><span>★ ${esc(p.stars)}</span></div></a>`).join('') || '<p class="empty">No matching projects.</p>'}</div>`;
+    $('detail').innerHTML = `${collectionHeader({ title: 'Projects', eyebrow: 'SELECTED WORK', description: 'Public repositories, experiments, and things I’ve built.' })}<div class="project-index">${matches.map(p => `<a class="project-item" href="projects.html?project=${encodeURIComponent(p.id)}"><h2>${esc(p.title)}</h2>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<div class="project-meta"><span>${esc(p.language || p.topic)}</span><span>★ ${esc(p.stars)}</span></div></a>`).join('') || '<p class="empty">No matching projects.</p>'}</div>`;
+    scramble($('detail').querySelector('.eyebrow'), 700);
     return;
   }
   $('detail').innerHTML = `<article class="project-entry"><header class="project-header"><div class="project-title-row"><h2>${esc(project.title)}</h2><div class="project-meta"><span>${esc(project.language)}</span><span>★ ${esc(project.stars)}</span><a href="${esc(project.repo)}" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>${project.summary ? `<p>${esc(project.summary)}</p>` : ''}</header><div class="markdown-body" aria-busy="true">Loading README…</div></article>`;
@@ -91,5 +85,4 @@ $('detail').addEventListener('click', e => {
   if (url.origin === location.origin && url.pathname === location.pathname && !url.hash) { e.preventDefault(); choose(url.searchParams.get('project')); }
 });
 addEventListener('popstate', () => { selected = requested(); render(); });
-scramble(document.querySelector('.reading-head .eyebrow'), 700);
 render();

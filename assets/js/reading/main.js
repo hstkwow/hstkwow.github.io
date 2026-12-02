@@ -5,6 +5,8 @@ import { loadManifest, loadNote } from '../core/data.js';
 import { typeset, clearMath, prefetchMath } from './math.js';
 import { openImage } from './lightbox.js';
 import { scramble } from '../core/fx.js';
+import { mountCollection, collectionHeader, renderCollectionNav } from '../core/collection.js';
+mountCollection({ label: 'Blog', tocId: 'toc-links' });
 
 let notes = [], category = 'all', selected = null, revision = 0;
 let activeHeadings = [], tocQueued = false;
@@ -50,21 +52,9 @@ function candidates() {
 }
 
 function updateList() {
-  $('blog-count').textContent = `${notes.length} ${notes.length === 1 ? 'post' : 'posts'}`;
-  const list = $('paper-links');
-  list.replaceChildren();
-  const all = document.createElement('button');
-  all.type = 'button'; all.textContent = 'All posts';
-  all.setAttribute('aria-current', String(!selected));
-  all.onclick = () => { category = 'all'; activeTag = ''; overview({ push: true }); };
-  list.append(all);
-  for (const note of notes) {
-    const button = document.createElement('button');
-    button.type = 'button'; button.textContent = note.title; button.dataset.id = note.id;
-    button.setAttribute('aria-current', String(selected?.id === note.id));
-    button.onclick = () => select(note, { scroll: true });
-    list.append(button);
-  }
+  renderCollectionNav({ items: notes, selectedId: selected?.id || null, allLabel: 'All posts', noun: 'post',
+    onAll: () => { category = 'all'; activeTag = ''; overview({ push: true }); },
+    onSelect: note => select(note, { scroll: true }) });
 }
 
 function reset() {
@@ -243,7 +233,7 @@ function overview({ push = false } = {}) {
   $('toc-links').replaceChildren();
   const matches = candidates();
   const filtered = category !== 'all' || activeTag;
-  $('detail').innerHTML = `<header class="blog-intro"><p class="eyebrow">THE JOURNAL</p><h1>Blog</h1><p>Ideas, experiments, and notes along the way.</p></header><div class="collection-heading"><h2>${escapeHTML(activeTag || kindLabel(category))}</h2><span>${matches.length} ${matches.length === 1 ? 'post' : 'posts'}</span></div><div class="note-cards">${matches.map(note => `<a class="note-card" data-id="${escapeHTML(note.id)}" href="papers.html?note=${encodeURIComponent(note.id)}"><div class="blog-entry-meta"><span class="entry-kind">${escapeHTML(kindLabel(note.kind))} · ${escapeHTML(note.topic)}</span>${postDate(note) ? `<time datetime="${escapeHTML(note.date || note.started_at)}">${escapeHTML(postDate(note))}</time>` : ''}</div><h3><span>${escapeHTML(note.title)}</span><span class="card-arrow" aria-hidden="true">→</span></h3>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="blog-entry-foot"><div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><span>${note.minutes} min read</span></div></a>`).join('')}</div>${matches.length ? '' : `<div class="blog-empty"><h3>${filtered ? 'No matching posts' : 'New stories are on the way'}</h3><p>${filtered ? 'Try another keyword or choose All posts and All tags.' : 'Future articles will appear here.'}</p></div>`}`;
+  $('detail').innerHTML = `${collectionHeader({ title: 'Blog', eyebrow: 'THE JOURNAL', description: 'Ideas, experiments, and notes along the way.' })}<div class="collection-heading"><h2>${escapeHTML(activeTag || kindLabel(category))}</h2><span>${matches.length} ${matches.length === 1 ? 'post' : 'posts'}</span></div><div class="note-cards">${matches.map(note => `<a class="note-card" data-id="${escapeHTML(note.id)}" href="papers.html?note=${encodeURIComponent(note.id)}"><div class="blog-entry-meta"><span class="entry-kind">${escapeHTML(kindLabel(note.kind))} · ${escapeHTML(note.topic)}</span>${postDate(note) ? `<time datetime="${escapeHTML(note.date || note.started_at)}">${escapeHTML(postDate(note))}</time>` : ''}</div><h3><span>${escapeHTML(note.title)}</span><span class="card-arrow" aria-hidden="true">→</span></h3>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="blog-entry-foot"><div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><span>${note.minutes} min read</span></div></a>`).join('')}</div>${matches.length ? '' : `<div class="blog-empty"><h3>${filtered ? 'No matching posts' : 'New stories are on the way'}</h3><p>${filtered ? 'Try another keyword or choose All posts and All tags.' : 'Future articles will appear here.'}</p></div>`}`;
   scramble($('detail').querySelector('.eyebrow'), 700);
 }
 
