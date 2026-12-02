@@ -50,46 +50,7 @@ function candidates() {
 }
 
 function updateList() {
-  $('filters').replaceChildren();
-  for (const [kind, label] of Object.entries(labels)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(category === kind));
-    const text = document.createElement('span');
-    text.textContent = label;
-    const count = document.createElement('span');
-    count.className = 'filter-count';
-    count.textContent = notes.filter(n => kind === 'all' || n.kind === kind).length;
-    b.append(text, count);
-    b.onclick = () => { category = kind; activeTag = ''; overview({ push: true }); };
-    $('filters').append(b);
-  }
-
-  const tagList = $('tag-filter');
-  const availableTags = [...new Set(notes.filter(n => category === 'all' || n.kind === category).flatMap(n => n.tags))].sort((a, b) => a.localeCompare(b));
-  if (!availableTags.includes(activeTag)) activeTag = '';
-  tagList.replaceChildren();
-  for (const tag of ['', ...availableTags]) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = tag || 'All tags';
-    button.setAttribute('aria-pressed', String(activeTag === tag));
-    button.onclick = () => { activeTag = tag; overview({ push: true }); };
-    tagList.append(button);
-  }
-
-  const matches = candidates();
-
-  $('paper-links').replaceChildren();
-  for (const note of matches) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = note.title;
-    b.dataset.id = note.id;
-    b.setAttribute('aria-current', String(selected?.id === note.id));
-    b.onclick = () => select(note, { scroll: true });
-    $('paper-links').append(b);
-  }
+  $('blog-count').textContent = `${notes.length} ${notes.length === 1 ? 'post' : 'posts'}`;
 }
 
 function reset() {
