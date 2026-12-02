@@ -24,7 +24,7 @@
 .home .section-kicker,
 .home .section-context {
   margin: 0 0 12px;
-  font: 500 10.5px/1.5 var(--font-mono);
+  font: 500 10.5px/1.5 var(--font-ui);
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -173,7 +173,7 @@
   margin: 6px 0 0;
   padding-top: 8px;
   border-top: 1px solid var(--line-soft);
-  font: 10px/1.5 var(--font-mono);
+  font: 10px/1.5 var(--font-ui);
   letter-spacing: .06em;
   color: var(--muted);
 }
@@ -299,7 +299,7 @@
 
 .entry-date {
   color: var(--muted);
-  font: 400 12px/1.6 var(--font-mono);
+  font: 400 12px/1.6 var(--font-ui);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -378,7 +378,7 @@
 
 .achievement-timeline time {
   padding-top: 2px;
-  font: 400 12px/1.7 var(--font-mono);
+  font: 400 12px/1.7 var(--font-ui);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -467,7 +467,7 @@
   align-items: center;
   gap: 8px 0;
   color: var(--muted);
-  font: 400 11.5px/1.6 var(--font-mono);
+  font: 400 11.5px/1.6 var(--font-ui);
 }
 
 .preview-meta > span + span {
