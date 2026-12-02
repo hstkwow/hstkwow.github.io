@@ -51,6 +51,20 @@ function candidates() {
 
 function updateList() {
   $('blog-count').textContent = `${notes.length} ${notes.length === 1 ? 'post' : 'posts'}`;
+  const list = $('paper-links');
+  list.replaceChildren();
+  const all = document.createElement('button');
+  all.type = 'button'; all.textContent = 'All posts';
+  all.setAttribute('aria-current', String(!selected));
+  all.onclick = () => { category = 'all'; activeTag = ''; overview({ push: true }); };
+  list.append(all);
+  for (const note of notes) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = note.title; button.dataset.id = note.id;
+    button.setAttribute('aria-current', String(selected?.id === note.id));
+    button.onclick = () => select(note, { scroll: true });
+    list.append(button);
+  }
 }
 
 function reset() {
