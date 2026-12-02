@@ -1,6 +1,7 @@
 // Project metadata and README snapshots are refreshed at build time.
 import '../core/site.js';
 import { $, escapeHTML as esc } from '../core/dom.js';
+import { scramble } from '../core/fx.js';
 let projects = [];
 try {
   const response = await fetch(new URL('../../data/projects.json', import.meta.url), { cache: 'no-cache' });
@@ -90,4 +91,5 @@ $('detail').addEventListener('click', e => {
   if (url.origin === location.origin && url.pathname === location.pathname && !url.hash) { e.preventDefault(); choose(url.searchParams.get('project')); }
 });
 addEventListener('popstate', () => { selected = requested(); render(); });
+scramble(document.querySelector('.reading-head .eyebrow'), 700);
 render();

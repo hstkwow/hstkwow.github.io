@@ -22,3 +22,8 @@ body:is([data-page="Projects"],[data-page="Blog"]) .paper-links button[aria-curr
  body:is([data-page="Projects"],[data-page="Blog"]) .paper-links { display:flex; flex-wrap:wrap; gap:6px 14px; }
  .reading-head h1,.blog-intro h1 { font-size:34px; }
 }
+
+/* Shared heading entrance for Projects and Blog. */
+.motion .reading-head h1,.motion .blog-intro h1,.motion .project-title-row h2,.motion .note-article .paper-title { animation:document-title-in .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes document-title-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .motion .reading-head h1,.motion .blog-intro h1,.motion .project-title-row h2,.motion .note-article .paper-title { animation:none; } }
