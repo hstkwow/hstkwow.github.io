@@ -4,9 +4,8 @@ import { $, escapeHTML, idle } from '../core/dom.js';
 import { loadManifest, loadNote } from '../core/data.js';
 import { typeset, clearMath, prefetchMath } from './math.js';
 import { openImage } from './lightbox.js';
-import { scramble } from '../core/fx.js';
 
-let notes = [], firstView = true, category = 'all', selected = null, revision = 0;
+let notes = [], category = 'all', selected = null, revision = 0;
 let activeHeadings = [], tocQueued = false;
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
@@ -164,8 +163,6 @@ async function show(note, anchor = '', scroll = false) {
 
   $('detail').innerHTML = `<article class="note-article"><a class="back-library" href="papers.html">← All posts</a><div class="note-heading"><div class="paper-meta">${escapeHTML(kindLabel(note.kind).toUpperCase())} / ${escapeHTML(note.topic)} / ~${note.minutes} MIN READ</div><h2 class="paper-title">${escapeHTML(note.title)}</h2>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><div class="note-info">${note.paper_url ? '<p class="note-source"><a href="' + escapeHTML(note.paper_url) + '" target="_blank" rel="noopener noreferrer">Original paper</a></p>' : ''}${note.publication_status ? '<p class="timing-note">' + escapeHTML(note.publication_status) + '</p>' : ''}${meta}</div></div><div class="markdown-body loading" lang="zh-CN" aria-busy="true"><div class="scan-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div></article>`;
   $('toc-links').replaceChildren();
-  firstView = false;
-  scramble($('detail').querySelector('.paper-meta'), 550);
   if (scroll && !anchor) $('detail').scrollIntoView({ block: 'start' });
   else if (!anchor) window.scrollTo({ top: 0 });
 
@@ -270,8 +267,6 @@ function overview({ push = false } = {}) {
   const matches = candidates();
   const filtered = category !== 'all' || activeTag;
   $('detail').innerHTML = `<header class="blog-intro"><p class="eyebrow">THE JOURNAL</p><h1>Blog</h1><p>Ideas, experiments, and notes along the way.</p></header><div class="collection-heading"><h2>${escapeHTML(activeTag || kindLabel(category))}</h2><span>${matches.length} ${matches.length === 1 ? 'post' : 'posts'}</span></div><div class="note-cards">${matches.map(note => `<a class="note-card" data-id="${escapeHTML(note.id)}" href="papers.html?note=${encodeURIComponent(note.id)}"><div class="blog-entry-meta"><span class="entry-kind">${escapeHTML(kindLabel(note.kind))} · ${escapeHTML(note.topic)}</span>${postDate(note) ? `<time datetime="${escapeHTML(note.date || note.started_at)}">${escapeHTML(postDate(note))}</time>` : ''}</div><h3><span>${escapeHTML(note.title)}</span><span class="card-arrow" aria-hidden="true">→</span></h3>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="blog-entry-foot"><div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><span>${note.minutes} min read</span></div></a>`).join('')}</div>${matches.length ? '' : `<div class="blog-empty"><h3>${filtered ? 'No matching posts' : 'New stories are on the way'}</h3><p>${filtered ? 'Try another keyword or choose All posts and All tags.' : 'Future articles will appear here.'}</p></div>`}`;
-  if (firstView) scramble($('detail').querySelector('.eyebrow'), 700);
-  firstView = false;
 }
 
 function route() {

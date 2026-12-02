@@ -594,19 +594,6 @@ mjx-container[display="true"] {
   color: var(--ink);
 }
 
-/* Subtle motion for freshly opened titles */
-.motion .note-article .paper-title,
-.motion .project-entry .paper-title {
-  animation: title-in .45s cubic-bezier(.2, .8, .2, 1) both;
-}
-
-@keyframes title-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
 /* Zoomable figure lightbox */
 #image-viewer {
   width: 96vw;
