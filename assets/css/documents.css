@@ -9,7 +9,7 @@ body:is([data-page="Projects"],[data-page="Blog"]) .paper-links button:hover { b
 body:is([data-page="Projects"],[data-page="Blog"]) .paper-links button[aria-current="true"] { background:none; color:var(--accent); }
 .reading-head,.blog-intro { display:block; margin:0 0 20px; padding:0 0 24px; border-bottom:1px solid var(--line-soft); }
 .reading-head .eyebrow,.blog-intro .eyebrow { margin:0 0 10px; font:500 10.5px/1.5 var(--font-mono); letter-spacing:.14em; color:var(--accent); }
-.reading-head h1,.blog-intro h1 { margin:12px 0 14px; font:600 clamp(34px,4.4vw,48px)/1.12 var(--font-serif); letter-spacing:-.03em; }
+.reading-head h1,.blog-intro h1 { margin:12px 0 14px; font:550 clamp(34px,4.4vw,48px)/1.2 var(--font-serif); letter-spacing:-.02em; }
 .reading-head p,.blog-intro>p:last-child { margin:0; max-width:60ch; color:var(--muted); font:400 14.5px/1.8 var(--font-sans); }
 .project-item,.note-card { display:flex; flex-direction:column; padding:24px 0 26px; border:0; border-top:1px solid var(--line-soft); text-decoration:none; transition:none; }
 .project-item h2,.note-card h3 { margin:9px 0 10px; font:550 clamp(21px,2.1vw,27px)/1.38 var(--font-serif); letter-spacing:-.02em; color:var(--ink); transition:none; }

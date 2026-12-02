@@ -37,7 +37,7 @@
 
 .home h1 {
   margin: 0 0 16px;
-  font: 600 clamp(46px, 4.8vw, 68px)/1.06 var(--font-serif);
+  font: 550 clamp(46px, 4.8vw, 68px)/1.12 var(--font-serif);
   letter-spacing: -.04em;
 }
 

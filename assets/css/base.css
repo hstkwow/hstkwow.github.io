@@ -16,7 +16,7 @@
   --capsule-highlight: rgba(255, 255, 255, .7);
   --shadow-dialog: 0 24px 60px -20px rgba(37, 36, 31, .36), 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Songti SC", "Noto Serif SC", serif;
+  --font-serif: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "PingFang SC", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --masthead-offset: 78px;
 }
