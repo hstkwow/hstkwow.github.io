@@ -1,5 +1,7 @@
 /* Shared visual language for repository and blog documents. */
-body:is([data-page="Projects"],[data-page="Blog"]) .docs { grid-template-columns:160px minmax(0,1fr) 170px; gap:28px; }
+body:is([data-page="Projects"],[data-page="Blog"]) main { max-width:none; padding-inline:clamp(20px,2vw,32px); }
+body:is([data-page="Projects"],[data-page="Blog"]) .markdown-body { width:100%; max-width:none; }
+body:is([data-page="Projects"],[data-page="Blog"]) .docs { grid-template-columns:150px minmax(0,1fr) 150px; gap:22px; }
 body:is([data-page="Projects"],[data-page="Blog"]) .library { padding-right:0; }
 .library-search { display:flex; align-items:center; gap:6px; margin-bottom:16px; border-bottom:1px solid var(--line); }
 body:is([data-page="Projects"],[data-page="Blog"]) .library-search input { flex:1; min-width:0; width:0; margin:0; padding:8px 0; border:0; font:12px/1.6 var(--font-sans); }
