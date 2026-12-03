@@ -32,3 +32,12 @@ body:is([data-page="Projects"],[data-page="Blog"]) .paper-links button[aria-curr
 .docs .library .count { margin:0 0 10px; font:400 11px/1.6 var(--font-ui); color:var(--muted); }
 .docs .collection-intro { margin:0 0 20px; }
 .collection-heading { display:none; }
+
+/* Blog filters replace the duplicate title list; articles keep a compact rhythm. */
+.collection-tags { display:flex; flex-wrap:wrap; gap:3px 10px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft); }
+body[data-page="Blog"] .collection-tags button { width:auto; min-height:28px; padding:3px 0; font-size:11px; border:0; border-bottom:1px solid transparent; }
+body[data-page="Blog"] .paper-links button[aria-pressed="true"] { color:var(--accent); border-left-color:var(--accent); }
+body[data-page="Blog"] .collection-tags button[aria-pressed="true"] { border-left:0; border-bottom-color:var(--accent); }
+.note-card .blog-entry-foot { margin-top:0; padding-top:0; }
+.note-card .blog-entry-foot>span { margin-left:0; }
+.note-card .blog-entry-meta { justify-content:flex-start; gap:8px 16px; }

@@ -60,8 +60,12 @@ import { initPalette } from './palette.js';
     const y = scrollY;
     masthead.classList.toggle('scrolled', y > 8);
     topBtn.classList.toggle('visible', y > 420);
+    const footer = document.querySelector('footer');
+    const overlap = footer ? Math.max(0, innerHeight - footer.getBoundingClientRect().top) : 0;
+    topBtn.style.setProperty('--back-top-bottom', `${Math.max(76, overlap + 16)}px`);
   };
   addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
   onScroll();
 })();
 

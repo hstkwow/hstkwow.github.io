@@ -19,3 +19,24 @@ export function renderCollectionNav({ items, selectedId, allLabel, noun, onAll, 
   add(allLabel, null, onAll);
   for (const item of items) add(item.title, item.id, () => onSelect(item));
 }
+
+export function renderCollectionFilters({ items, category, tag, labels, onChange }) {
+  const host = document.getElementById('paper-links'); host.replaceChildren();
+  document.getElementById('collection-count').textContent = `${items.length} ${items.length === 1 ? 'post' : 'posts'}`;
+  for (const [kind, title] of Object.entries(labels)) {
+    const button = document.createElement('button'); button.type='button';
+    const amount=items.filter(n => kind === 'all' || n.kind === kind).length;
+    button.textContent=`${title} · ${amount}`;
+    button.setAttribute('aria-pressed',String(category === kind));
+    button.onclick=()=>onChange(kind,''); host.append(button);
+  }
+  const tags=[...new Set(items.filter(n=>category==='all'||n.kind===category).flatMap(n=>n.tags))].sort();
+  if (tags.length) {
+    const group=document.createElement('div'); group.className='collection-tags'; group.setAttribute('role','group'); group.setAttribute('aria-label','Filter by tag');
+    for (const value of ['',...tags]) {
+      const button=document.createElement('button'); button.type='button'; button.textContent=value||'All tags';
+      button.setAttribute('aria-pressed',String(tag===value));button.onclick=()=>onChange(category,value);group.append(button);
+    }
+    host.append(group);
+  }
+}

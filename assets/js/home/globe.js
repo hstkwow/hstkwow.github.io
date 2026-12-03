@@ -57,7 +57,7 @@ export function initGlobe(figure) {
     w: 0, h: 0, dpr: 1,
     yaw: DEFAULT_YAW, pitch: DEFAULT_PITCH, spin: 0,
     drag: null, hover: null,
-    t: still ? 4.2 : 0, intro: still ? 99 : 0,
+    t: 4.2, intro: 99,
     cxf: 0.5, last: performance.now(),
     inView: true, visible: !document.hidden,
     frame: 0, running: false,
@@ -520,9 +520,13 @@ export function initGlobe(figure) {
   new IntersectionObserver(([entry]) => { state.inView = entry.isIntersecting; syncVisibility(); }).observe(canvas);
   document.addEventListener('visibilitychange', syncVisibility);
 
-  figure.querySelector('svg')?.remove();
   canvas.hidden = false;
   resize();
+  draw();
+  requestAnimationFrame(() => {
+    figure.classList.add('globe-ready');
+    figure.querySelector('svg')?.setAttribute('aria-hidden', 'true');
+  });
   request();
   return true;
 }

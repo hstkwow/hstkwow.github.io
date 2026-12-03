@@ -19,7 +19,7 @@ export function timeline(notes, span) {
   for (let t = Math.ceil((t0 + 8 * 36e5) / DAY) * DAY - 8 * 36e5; t < t1; t += step) ticks.push(`<span style="left:${pos(t)}%">${fmt.format(t)}</span>`);
   const rows = papers.map((n, i) => {
     const s = new Date(n.started_at).getTime(), e = end(n);
-    return `<li style="--i:${i}"><a href="papers.html?note=${encodeURIComponent(n.id)}" data-id="${escapeHTML(n.id)}"><span class="acq-name">${escapeHTML(n.title)}</span><span class="acq-track"><span class="acq-bar${n.finished_at ? '' : ' live'}" style="left:${pos(s)}%;width:${Math.max(0.8, pos(e) - pos(s))}%"></span></span><span class="acq-span">${n.finished_at ? escapeHTML(span(n.span_seconds)) : 'live'}</span></a></li>`;
+    return `<li style="--i:${i}"><a href="blog.html?note=${encodeURIComponent(n.id)}" data-id="${escapeHTML(n.id)}"><span class="acq-name">${escapeHTML(n.title)}</span><span class="acq-track"><span class="acq-bar${n.finished_at ? '' : ' live'}" style="left:${pos(s)}%;width:${Math.max(0.8, pos(e) - pos(s))}%"></span></span><span class="acq-span">${n.finished_at ? escapeHTML(span(n.span_seconds)) : 'live'}</span></a></li>`;
   }).join('');
   return `<figure class="acq-log" aria-label="Reading timeline"><figcaption><span>ACQUISITION LOG</span><span>READING SPANS · UTC+08:00</span></figcaption><div class="acq-axis" aria-hidden="true"><span></span><span class="acq-ticks">${ticks.join('')}</span><span></span></div><ol class="acq-rows">${rows}</ol></figure>`;
 }

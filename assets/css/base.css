@@ -221,9 +221,9 @@ kbd {
   padding: 5px 6px 5px 18px;
   border: 1px solid var(--line-soft);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--paper) 78%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.25);
-  backdrop-filter: blur(16px) saturate(1.25);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  backdrop-filter: blur(22px) saturate(1.15);
   box-shadow: inset 0 1px 0 var(--capsule-highlight), 0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent);
   transition: box-shadow .28s ease, border-color .28s ease, background-color .28s ease;
   view-transition-name: masthead;
@@ -860,7 +860,7 @@ kbd {
 .back-to-top {
   position: fixed;
   right: clamp(16px, 2.5vw, 28px);
-  bottom: clamp(16px, 2.5vw, 28px);
+  bottom: var(--back-top-bottom, 76px);
   z-index: 25;
   display: inline-grid;
   place-items: center;
@@ -1094,3 +1094,6 @@ footer a {
     transition-duration: .01ms !important;
   }
 }
+
+/* Soft top veil keeps scrolling text below the floating navigation. */
+body::after { content:""; position:fixed; inset:0 0 auto; height:96px; z-index:29; pointer-events:none; background:linear-gradient(to bottom,var(--paper) 0%,color-mix(in srgb,var(--paper) 88%,transparent) 36%,transparent 100%); }

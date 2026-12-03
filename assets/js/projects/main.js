@@ -1,8 +1,8 @@
 // Project metadata and README snapshots are refreshed at build time.
-import '../core/site.js';
+import '../core/site.js?v=ee56ff454f';
 import { $, escapeHTML as esc } from '../core/dom.js';
 import { scramble } from '../core/fx.js';
-import { mountCollection, collectionHeader, renderCollectionNav } from '../core/collection.js';
+import { mountCollection, collectionHeader, renderCollectionNav } from '../core/collection.js?v=ae90447bf6';
 mountCollection({ label: 'Projects', tocId: 'project-toc' });
 let projects = [];
 try {
@@ -54,7 +54,7 @@ async function render() {
   document.body.classList.toggle('project-detail', Boolean(project));
   document.title = project ? `${project.title} · Projects · HSTK` : 'Projects · HSTK';
   if (!project) {
-    $('detail').innerHTML = `${collectionHeader({ title: 'Projects', eyebrow: 'SELECTED WORK', description: 'Public repositories, experiments, and things I’ve built.' })}<div class="project-index">${matches.map(p => `<a class="project-item" href="projects.html?project=${encodeURIComponent(p.id)}"><h2>${esc(p.title)}</h2>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<div class="project-meta"><span>${esc(p.language || p.topic)}</span><span>★ ${esc(p.stars)}</span></div></a>`).join('') || '<p class="empty">No matching projects.</p>'}</div>`;
+    $('detail').innerHTML = `${collectionHeader({ title: 'Projects', eyebrow: 'SELECTED WORK', description: 'Public repositories, experiments, and things I’ve built.' })}<div class="project-index">${matches.map(p => `<a class="project-item" href="projects.html?project=${encodeURIComponent(p.id)}"><h2>${esc(p.title)}</h2>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<div class="project-meta"><span>${esc(p.language || 'Language not specified')}</span><span>★ ${esc(p.stars)}</span></div></a>`).join('') || '<p class="empty">No matching projects.</p>'}</div>`;
     scramble($('detail').querySelector('.eyebrow'), 700);
     return;
   }

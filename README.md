@@ -1,6 +1,6 @@
 # HSTK · 个人网站
 
-[访问网站](https://hstkwow.top/) · [项目](https://hstkwow.top/projects.html) · [博客](https://hstkwow.top/papers.html)
+[访问网站](https://hstkwow.top/) · [项目](https://hstkwow.top/projects.html) · [博客](https://hstkwow.top/blog.html)
 
 孙涛的个人网站，展示个人经历、项目、论文笔记与技术文章。
 

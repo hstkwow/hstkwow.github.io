@@ -269,15 +269,11 @@
   width: 60px;
   height: 60px;
   object-fit: contain;
+  padding: 4px;
   background: transparent;
 }
 
-.school-mark-uem img {
-  width: auto;
-  max-width: none;
-  height: 60px;
-  object-fit: initial;
-}
+
 
 .dark .school-mark img {
   filter: brightness(1.85) saturate(.82);
@@ -602,10 +598,7 @@
     margin-top: 2px;
   }
 
-  .school-mark-uem img {
-    width: auto;
-    height: 46px;
-  }
+
 
   .entry-heading {
     flex-direction: column;
@@ -680,3 +673,10 @@
     -webkit-line-clamp: 3;
   }
 }
+
+/* Paint the complete globe first, then reveal it over the static fallback. */
+.globe-stage canvas { opacity:0; transition:opacity .45s ease; }
+.globe-stage>svg { opacity:1; transition:opacity .45s ease; }
+.globe-ready .globe-stage canvas { opacity:1; }
+.globe-ready .globe-stage>svg { opacity:0; pointer-events:none; }
+@media(prefers-reduced-motion:reduce) { .globe-stage canvas,.globe-stage>svg { transition:none; } }

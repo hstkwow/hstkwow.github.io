@@ -1,11 +1,11 @@
 // Blog collection and article viewer.
-import '../core/site.js';
+import '../core/site.js?v=ee56ff454f';
 import { $, escapeHTML, idle } from '../core/dom.js';
 import { loadManifest, loadNote } from '../core/data.js';
 import { typeset, clearMath, prefetchMath } from './math.js';
 import { openImage } from './lightbox.js';
 import { scramble } from '../core/fx.js';
-import { mountCollection, collectionHeader, renderCollectionNav } from '../core/collection.js';
+import { mountCollection, collectionHeader, renderCollectionFilters } from '../core/collection.js?v=ae90447bf6';
 mountCollection({ label: 'Blog', tocId: 'toc-links' });
 
 let notes = [], category = 'all', selected = null, revision = 0;
@@ -28,7 +28,7 @@ const shortDateFormat = new Intl.DateTimeFormat('en', {
 });
 const date = value => value ? dateFormat.format(new Date(value)) : 'Not recorded';
 const postDate = note => {
-  const raw = note.date || note.started_at;
+  const raw = note.updated_at || note.published_at || note.date || note.started_at;
   return raw ? shortDateFormat.format(new Date(raw)) : '';
 };
 
@@ -52,9 +52,8 @@ function candidates() {
 }
 
 function updateList() {
-  renderCollectionNav({ items: notes, selectedId: selected?.id || null, allLabel: 'All posts', noun: 'post',
-    onAll: () => { category = 'all'; activeTag = ''; overview({ push: true }); },
-    onSelect: note => select(note, { scroll: true }) });
+  renderCollectionFilters({ items: notes, category, tag: activeTag, labels,
+    onChange: (kind, tag) => { category=kind; activeTag=tag; overview({ push:true }); } });
 }
 
 function reset() {
@@ -115,7 +114,7 @@ function articleNavHTML(note) {
   if (idx < 0 || list.length < 2) return '';
   const prev = list[idx - 1], next = list[idx + 1];
   if (!prev && !next) return '';
-  return `<nav class="article-nav" aria-label="Adjacent posts">${prev ? `<a class="prev" href="papers.html?note=${encodeURIComponent(prev.id)}" data-id="${escapeHTML(prev.id)}"><span>← Previous</span><strong>${escapeHTML(prev.title)}</strong></a>` : ''}${next ? `<a class="next" href="papers.html?note=${encodeURIComponent(next.id)}" data-id="${escapeHTML(next.id)}"><span>Next →</span><strong>${escapeHTML(next.title)}</strong></a>` : ''}</nav>`;
+  return `<nav class="article-nav" aria-label="Adjacent posts">${prev ? `<a class="prev" href="blog.html?note=${encodeURIComponent(prev.id)}" data-id="${escapeHTML(prev.id)}"><span>← Previous</span><strong>${escapeHTML(prev.title)}</strong></a>` : ''}${next ? `<a class="next" href="blog.html?note=${encodeURIComponent(next.id)}" data-id="${escapeHTML(next.id)}"><span>Next →</span><strong>${escapeHTML(next.title)}</strong></a>` : ''}</nav>`;
 }
 
 async function show(note, anchor = '', scroll = false) {
@@ -125,9 +124,9 @@ async function show(note, anchor = '', scroll = false) {
   const published = postDate(note);
   const meta = note.kind === 'paper'
     ? `<dl class="note-dates"><div><dt>Started</dt><dd>${escapeHTML(date(note.started_at))}</dd></div><div><dt>Finished</dt><dd>${note.finished_at ? escapeHTML(date(note.finished_at)) : 'In progress'}</dd></div><div><dt>Reading span</dt><dd>${note.started_at ? escapeHTML(span(note.span_seconds)) : 'Not recorded'}</dd></div></dl><p class="timing-note">UTC+08:00 · Elapsed time includes breaks.</p>`
-    : published ? `<p class="timing-note">Published ${escapeHTML(published)}</p>` : '';
+    : published ? `<p class="timing-note">Updated ${escapeHTML(published)}</p>` : '';
 
-  $('detail').innerHTML = `<article class="note-article"><a class="back-library" href="papers.html">← All posts</a><div class="note-heading"><div class="paper-meta">${escapeHTML(kindLabel(note.kind).toUpperCase())} / ${escapeHTML(note.topic)} / ~${note.minutes} MIN READ</div><h2 class="paper-title">${escapeHTML(note.title)}</h2>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><div class="note-info">${note.paper_url ? '<p class="note-source"><a href="' + escapeHTML(note.paper_url) + '" target="_blank" rel="noopener noreferrer">Original paper</a></p>' : ''}${note.publication_status ? '<p class="timing-note">' + escapeHTML(note.publication_status) + '</p>' : ''}${meta}</div></div><div class="markdown-body loading" lang="zh-CN" aria-busy="true"><div class="scan-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div></article>`;
+  $('detail').innerHTML = `<article class="note-article"><a class="back-library" href="blog.html">← All posts</a><div class="note-heading"><div class="paper-meta">${escapeHTML(kindLabel(note.kind).toUpperCase())} / ${escapeHTML(note.topic)} / ~${note.minutes} MIN READ</div><h2 class="paper-title">${escapeHTML(note.title)}</h2>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><div class="note-info">${note.paper_url ? '<p class="note-source"><a href="' + escapeHTML(note.paper_url) + '" target="_blank" rel="noopener noreferrer">Original paper</a></p>' : ''}${note.publication_status ? '<p class="timing-note">' + escapeHTML(note.publication_status) + '</p>' : ''}${meta}</div></div><div class="markdown-body loading" lang="zh-CN" aria-busy="true"><div class="scan-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div></article>`;
   $('toc-links').replaceChildren();
   scramble($('detail').querySelector('.paper-meta'), 650);
   if (scroll && !anchor) $('detail').scrollIntoView({ block: 'start' });
@@ -233,7 +232,7 @@ function overview({ push = false } = {}) {
   $('toc-links').replaceChildren();
   const matches = candidates();
   const filtered = category !== 'all' || activeTag;
-  $('detail').innerHTML = `${collectionHeader({ title: 'Blog', eyebrow: 'THE JOURNAL', description: 'Ideas, experiments, and notes along the way.' })}<div class="collection-heading"><h2>${escapeHTML(activeTag || kindLabel(category))}</h2><span>${matches.length} ${matches.length === 1 ? 'post' : 'posts'}</span></div><div class="note-cards">${matches.map(note => `<a class="note-card" data-id="${escapeHTML(note.id)}" href="papers.html?note=${encodeURIComponent(note.id)}"><div class="blog-entry-meta"><span class="entry-kind">${escapeHTML(kindLabel(note.kind))} · ${escapeHTML(note.topic)}</span>${postDate(note) ? `<time datetime="${escapeHTML(note.date || note.started_at)}">${escapeHTML(postDate(note))}</time>` : ''}</div><h3><span>${escapeHTML(note.title)}</span><span class="card-arrow" aria-hidden="true">→</span></h3>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="blog-entry-foot"><div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><span>${note.minutes} min read</span></div></a>`).join('')}</div>${matches.length ? '' : `<div class="blog-empty"><h3>${filtered ? 'No matching posts' : 'New stories are on the way'}</h3><p>${filtered ? 'Try another keyword or choose All posts and All tags.' : 'Future articles will appear here.'}</p></div>`}`;
+  $('detail').innerHTML = `${collectionHeader({ title: 'Blog', eyebrow: 'THE JOURNAL', description: 'Ideas, experiments, and notes along the way.' })}<div class="collection-heading"><h2>${escapeHTML(activeTag || kindLabel(category))}</h2><span>${matches.length} ${matches.length === 1 ? 'post' : 'posts'}</span></div><div class="note-cards">${matches.map(note => `<a class="note-card" data-id="${escapeHTML(note.id)}" href="blog.html?note=${encodeURIComponent(note.id)}"><div class="blog-entry-meta"><span class="entry-kind">${escapeHTML(kindLabel(note.kind))} · ${escapeHTML(note.topic)}</span>${postDate(note) ? `<time datetime="${escapeHTML(note.updated_at || note.published_at || note.date || note.started_at)}">Updated ${escapeHTML(postDate(note))}</time>` : ''}</div><h3><span>${escapeHTML(note.title)}</span><span class="card-arrow" aria-hidden="true">→</span></h3>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="blog-entry-foot"><div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><span>${note.minutes} min read</span></div></a>`).join('')}</div>${matches.length ? '' : `<div class="blog-empty"><h3>${filtered ? 'No matching posts' : 'New stories are on the way'}</h3><p>${filtered ? 'Try another keyword or choose All posts and All tags.' : 'Future articles will appear here.'}</p></div>`}`;
   scramble($('detail').querySelector('.eyebrow'), 700);
 }
 

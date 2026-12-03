@@ -5,8 +5,8 @@ import { loadManifest, loadSearch } from './data.js';
 const PAGES = [
   { group: 'Pages', title: 'Home', hint: 'Profile, background, and awards', href: 'index.html' },
   { group: 'Pages', title: 'Projects', hint: 'IoT, web, and graphics work', href: 'projects.html' },
-  { group: 'Pages', title: 'Blog', hint: 'Articles and concept notes', href: 'papers.html' },
-  { group: 'Pages', title: 'Notes', hint: 'Standalone concept references', href: 'papers.html?view=concepts' },
+  { group: 'Pages', title: 'Blog', hint: 'Articles and concept notes', href: 'blog.html' },
+  { group: 'Pages', title: 'Notes', hint: 'Standalone concept references', href: 'blog.html?view=concepts' },
   { group: 'Elsewhere', title: 'GitHub', hint: 'github.com/HSTKwow', href: 'https://github.com/HSTKwow' },
   { group: 'Elsewhere', title: 'Email', hint: 'hstkwow@gmail.com', href: 'mailto:hstkwow@gmail.com' },
 ];
@@ -30,7 +30,7 @@ async function collect() {
       title: n.title,
       hint: n.summary || `${n.topic} · ${n.kind === 'blog' ? 'article' : 'reference'}`,
       keywords: [n.topic, ...n.tags],
-      href: 'papers.html?note=' + encodeURIComponent(n.id),
+      href: 'blog.html?note=' + encodeURIComponent(n.id),
     })),
     ...projects.map(p => ({
       group: 'Projects',
