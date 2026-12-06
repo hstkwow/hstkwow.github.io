@@ -42,20 +42,6 @@
     "version": "519bd00a00"
   },
   {
-    "id": "hstk-copy-studio",
-    "title": "hstk-copy-studio",
-    "repo": "https://github.com/hstkwow/hstk-copy-studio",
-    "topic": "HTML",
-    "summary": "An AI-assisted product copywriting tool with platform-specific outputs, editable results, and local history.",
-    "tags": [
-      "HTML"
-    ],
-    "stars": 1,
-    "language": "HTML",
-    "readme": "assets/data/project-readmes/hstk-copy-studio.json",
-    "version": "b83210767a"
-  },
-  {
     "id": "Equipment-Manage-System",
     "title": "Equipment-Manage-System",
     "repo": "https://github.com/hstkwow/Equipment-Manage-System",
