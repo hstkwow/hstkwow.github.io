@@ -41,3 +41,11 @@ body[data-page="Blog"] .collection-tags button[aria-pressed="true"] { border-lef
 .note-card .blog-entry-foot { margin-top:0; padding-top:0; }
 .note-card .blog-entry-foot>span { margin-left:0; }
 .note-card .blog-entry-meta { justify-content:flex-start; gap:8px 16px; }
+
+/* The same drafting accents as the homepage, outside reading copy. */
+.reading-head,.blog-intro { position:relative; padding:20px 0 26px; }
+.reading-head::after,.blog-intro::after { content:"+"; position:absolute; right:0; top:14px; color:var(--accent); font:300 18px/1 var(--font-mono); opacity:.65; }
+.reading-head h1,.blog-intro h1 { font-weight:650; letter-spacing:-.045em; }
+body:is([data-page="Projects"],[data-page="Blog"]) .library { border-top:1px solid var(--line-soft); padding-top:14px; }
+.project-item,.note-card { position:relative; }
+.project-item h2,.note-card h3 { font-weight:550; }
