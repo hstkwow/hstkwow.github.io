@@ -1,5 +1,5 @@
 // Project metadata and README snapshots are refreshed at build time.
-import '../core/site.js?v=ee56ff454f';
+import '../core/site.js?v=2a10eda844';
 import { $, escapeHTML as esc } from '../core/dom.js';
 import { scramble } from '../core/fx.js';
 import { mountCollection, collectionHeader, renderCollectionNav } from '../core/collection.js?v=ae90447bf6';

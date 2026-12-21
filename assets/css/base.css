@@ -1,20 +1,20 @@
 /* Shared design tokens, floating capsule navigation, document layout, command palette, and footer. */
 :root {
   color-scheme: light;
-  --paper: #f4f0e7;
-  --ink: #25241f;
-  --muted: #6c685d;
+  --paper: #f5f1e8;
+  --ink: #201f1b;
+  --muted: #68645a;
   --line: #b8b2a4;
   --line-soft: color-mix(in srgb, var(--line) 55%, transparent);
   --surface: color-mix(in srgb, var(--ink) 4%, transparent);
   --surface-strong: color-mix(in srgb, var(--ink) 8%, transparent);
-  --accent: #ad3828;
+  --accent: #c43b27;
   --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
-  --ambient-warm: rgba(181, 134, 86, .13);
-  --ambient-cool: rgba(108, 133, 137, .08);
-  --shadow-capsule: 0 12px 30px -16px rgba(37, 36, 31, .28), 0 2px 6px -2px rgba(37, 36, 31, .08);
-  --capsule-highlight: rgba(255, 255, 255, .7);
-  --shadow-dialog: 0 24px 60px -20px rgba(37, 36, 31, .36), 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+  --ambient-warm: rgba(181, 134, 86, .12);
+  --ambient-cool: rgba(108, 133, 137, .07);
+  --shadow-capsule: 0 12px 30px -16px rgba(32, 31, 27, .28), 0 2px 6px -2px rgba(32, 31, 27, .08);
+  --capsule-highlight: rgba(255, 255, 255, .75);
+  --shadow-dialog: 0 24px 60px -20px rgba(32, 31, 27, .36), 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
   --font-ui: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "PingFang SC", "Segoe UI", system-ui, sans-serif;
   --font-sans: var(--font-ui);
   --font-serif: var(--font-ui);
@@ -24,20 +24,20 @@
 
 .dark {
   color-scheme: dark;
-  --paper: #1d1e1c;
-  --ink: #e7e2d6;
-  --muted: #a9a395;
-  --line: #5b594f;
+  --paper: #171816;
+  --ink: #ebe6dc;
+  --muted: #a39e90;
+  --line: #545249;
   --line-soft: color-mix(in srgb, var(--line) 55%, transparent);
   --surface: color-mix(in srgb, var(--ink) 5%, transparent);
   --surface-strong: color-mix(in srgb, var(--ink) 10%, transparent);
-  --accent: #ee9076;
+  --accent: #ef7c5e;
   --accent-soft: color-mix(in srgb, var(--accent) 11%, transparent);
-  --ambient-warm: rgba(176, 126, 87, .1);
-  --ambient-cool: rgba(98, 126, 128, .07);
-  --shadow-capsule: 0 14px 34px -14px rgba(0, 0, 0, .62), 0 2px 8px -2px rgba(0, 0, 0, .35);
-  --capsule-highlight: rgba(255, 255, 255, .06);
-  --shadow-dialog: 0 28px 70px -18px rgba(0, 0, 0, .72), 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  --ambient-warm: rgba(176, 126, 87, .09);
+  --ambient-cool: rgba(98, 126, 128, .06);
+  --shadow-capsule: 0 14px 34px -14px rgba(0, 0, 0, .68), 0 2px 8px -2px rgba(0, 0, 0, .4);
+  --capsule-highlight: rgba(255, 255, 255, .07);
+  --shadow-dialog: 0 28px 70px -18px rgba(0, 0, 0, .76), 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 *, *::before, *::after {
@@ -140,7 +140,7 @@ input:focus-visible {
 .eyebrow,
 time,
 .section-no {
-  font-family: var(--font-ui);
+  font-family: var(--font-mono);
 }
 
 .eyebrow {
@@ -180,7 +180,7 @@ time {
 }
 
 kbd {
-  font: 10px/1 var(--font-ui);
+  font: 10px/1 var(--font-mono);
   border: 1px solid var(--line-soft);
   border-radius: 4px;
   padding: 3px 5px;
@@ -195,7 +195,7 @@ kbd {
 }
 
 .tags span {
-  font: 11px/1.6 var(--font-ui);
+  font: 11px/1.6 var(--font-mono);
   color: var(--muted);
 }
 
@@ -559,7 +559,7 @@ kbd {
 }
 
 .paper-meta {
-  font: 400 11px/1.7 var(--font-ui);
+  font: 400 11px/1.7 var(--font-mono);
   letter-spacing: .04em;
   color: var(--muted);
 }
@@ -911,7 +911,8 @@ footer {
   gap: 10px 24px;
   padding-top: 24px;
   border-top: 1px solid var(--line-soft);
-  font: 10.5px/1.6 var(--font-ui);
+  font: 10.5px/1.6 var(--font-mono);
+  letter-spacing: .04em;
   color: var(--muted);
 }
 

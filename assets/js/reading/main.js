@@ -1,5 +1,5 @@
 // Blog collection and article viewer.
-import '../core/site.js?v=ee56ff454f';
+import '../core/site.js?v=2a10eda844';
 import { $, escapeHTML, idle } from '../core/dom.js';
 import { loadManifest, loadNote } from '../core/data.js';
 import { typeset, clearMath, prefetchMath } from './math.js';

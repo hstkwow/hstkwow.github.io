@@ -12,7 +12,7 @@ import { initPalette } from './palette.js';
     button.setAttribute('aria-pressed', String(dark));
     button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     button.title = dark ? 'Light theme' : 'Dark theme';
-    if (metaTheme) metaTheme.content = dark ? '#1d1e1c' : '#f4f0e7';
+    if (metaTheme) metaTheme.content = dark ? '#171816' : '#f5f1e8';
     if (store) try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
     document.dispatchEvent(new CustomEvent('themechange', { detail: { dark } }));
   }

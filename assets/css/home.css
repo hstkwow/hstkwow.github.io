@@ -24,7 +24,7 @@
 .home .section-kicker,
 .home .section-context {
   margin: 0 0 12px;
-  font: 500 10.5px/1.5 var(--font-ui);
+  font: 500 10.5px/1.5 var(--font-mono);
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -173,7 +173,7 @@
   margin: 6px 0 0;
   padding-top: 8px;
   border-top: 1px solid var(--line-soft);
-  font: 10px/1.5 var(--font-ui);
+  font: 10px/1.5 var(--font-mono);
   letter-spacing: .06em;
   color: var(--muted);
 }
@@ -295,7 +295,7 @@
 
 .entry-date {
   color: var(--muted);
-  font: 400 12px/1.6 var(--font-ui);
+  font: 400 11.5px/1.6 var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -374,7 +374,7 @@
 
 .achievement-timeline time {
   padding-top: 2px;
-  font: 400 12px/1.7 var(--font-ui);
+  font: 400 11.5px/1.7 var(--font-mono);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -463,13 +463,25 @@
   align-items: center;
   gap: 8px 0;
   color: var(--muted);
-  font: 400 11.5px/1.6 var(--font-ui);
+  font: 400 11.5px/1.6 var(--font-mono);
 }
 
-.preview-meta > span + span {
+.preview-meta > span + span,
+.preview-meta > a + span,
+.preview-meta > span + a {
   margin-left: 14px;
   padding-left: 14px;
   border-left: 1px solid var(--line-soft);
+}
+
+.preview-meta a {
+  text-decoration: none;
+  color: var(--muted);
+  transition: color .18s ease;
+}
+
+.preview-meta a:hover {
+  color: var(--accent);
 }
 
 .preview-language {
@@ -704,7 +716,7 @@
 .home .section-kicker { display:flex; flex-wrap:wrap; gap:8px 24px; margin-bottom:28px; font-size:10px; }
 .home .hero-edition { color:var(--muted); letter-spacing:.16em; }
 .home h1 { font-size:clamp(58px,7vw,94px); font-weight:650; line-height:1.04; letter-spacing:-.055em; margin-bottom:22px; }
-.home h1 span { display:block; margin-top:12px; font:500 15px/1.5 var(--font-ui); letter-spacing:.12em; }
+.home h1 span { display:block; margin-top:12px; font:500 14px/1.5 var(--font-mono); letter-spacing:.14em; }
 .home-role { font-size:14px; margin-bottom:18px; }
 .home .intro { max-width:48ch; font-size:17px; line-height:1.8; }
 .about-background { max-width:53ch; font-size:13px; }
@@ -717,7 +729,7 @@
 .home .home-about + .home-section { border-top:0; }
 .home .section-heading { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:16px; border:0; padding:0; }
 .home h2 { font-size:25px; font-weight:550; letter-spacing:-.03em; }
-.home h2::before { content:attr(data-section) " /"; display:block; margin-bottom:12px; font:500 10px/1.5 var(--font-ui); letter-spacing:.12em; color:var(--accent); }
+.home h2::before { content:attr(data-section) " /"; display:block; margin-bottom:12px; font:500 10px/1.5 var(--font-mono); letter-spacing:.14em; color:var(--accent); }
 .home .section-context { font-size:10px; letter-spacing:.07em; margin:0 0 10px; }
 .home .section-heading:has(.section-context) h2::before { margin-top:14px; }
 .home .section-more { font-size:12px; }
@@ -747,3 +759,57 @@
 .home .home-section:not([hidden]) { counter-increment:home-section; }
 .home h2::before { content:counter(home-section, decimal-leading-zero) " /"; }
 .globe::after { bottom:0; }
+
+/* Subtle interactive polish: collapsible honors, copy feedback, and quiet section entrance. */
+.home .contact-link.copied { color:var(--accent); }
+
+.honors-toggle {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.honors-toggle summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  font: 500 11.5px/1.5 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color .18s ease;
+}
+
+.honors-toggle summary::-webkit-details-marker { display: none; }
+
+.honors-toggle summary::before {
+  content: "+";
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.honors-toggle[open] summary::before { content: "−"; }
+.honors-toggle summary:hover,
+.honors-toggle[open] summary { color: var(--ink); }
+
+.honors-toggle .achievement-timeline {
+  margin-top: 20px;
+}
+
+.home-preview {
+  transition: border-color .22s ease;
+}
+
+.motion .home-section {
+  opacity: .98;
+  transform: translateY(8px);
+  transition: opacity .42s ease, transform .42s cubic-bezier(.22, 1, .36, 1);
+}
+
+.motion .home-section.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}

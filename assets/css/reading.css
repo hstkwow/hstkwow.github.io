@@ -168,7 +168,7 @@ body[data-page="Blog"] #tag-filter button[aria-pressed="true"] {
   flex-wrap: wrap;
   gap: 8px 20px;
   color: var(--muted);
-  font: 400 11.5px/1.6 var(--font-ui);
+  font: 400 11.5px/1.6 var(--font-mono);
 }
 
 .blog-entry-meta .entry-kind {
@@ -222,7 +222,7 @@ body[data-page="Blog"] #tag-filter button[aria-pressed="true"] {
 }
 
 .note-article .paper-meta {
-  font: 400 11px/1.6 var(--font-ui);
+  font: 400 11px/1.6 var(--font-mono);
   letter-spacing: .05em;
   color: var(--muted);
 }
