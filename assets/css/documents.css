@@ -49,3 +49,17 @@ body[data-page="Blog"] .collection-tags button[aria-pressed="true"] { border-lef
 body:is([data-page="Projects"],[data-page="Blog"]) .library { border-top:1px solid var(--line-soft); padding-top:14px; }
 .project-item,.note-card { position:relative; }
 .project-item h2,.note-card h3 { font-weight:550; }
+
+/* Keep long documentation readable without changing the shared page width. */
+body:is([data-page="Projects"],[data-page="Blog"]) .docs>*,
+body:is([data-page="Projects"],[data-page="Blog"]) .markdown-body { min-width:0; }
+.markdown-body :is(h1,h2,h3,h4,h5,h6) { text-wrap:pretty; overflow-wrap:anywhere; }
+.markdown-body :is(pre,table) { overscroll-behavior-inline:contain; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+.markdown-body table { overflow-wrap:normal; }
+.markdown-body :is(td,th) { min-width:100px; }
+.markdown-body a { text-decoration-thickness:1px; text-underline-offset:4px; }
+@media(max-width:760px) {
+ .reading-head,.blog-intro { padding-top:12px; padding-bottom:20px; margin-bottom:14px; }
+ .project-item,.note-card { padding-block:20px; }
+ .markdown-body :is(pre,table) { max-width:100%; }
+}
