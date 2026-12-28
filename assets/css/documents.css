@@ -1,65 +1,313 @@
-/* Shared visual language for repository and blog documents. */
-body:is([data-page="Projects"],[data-page="Blog"]) main { max-width:none; padding-inline:clamp(20px,2vw,32px); }
-body:is([data-page="Projects"],[data-page="Blog"]) .markdown-body { width:100%; max-width:none; }
-body:is([data-page="Projects"],[data-page="Blog"]) .docs { grid-template-columns:150px minmax(0,1fr) 150px; gap:22px; }
-body:is([data-page="Projects"],[data-page="Blog"]) .library { padding-right:0; }
-body:is([data-page="Projects"],[data-page="Blog"]) .paper-links { margin:8px 0 0; padding:0; border:0; gap:3px; }
-body:is([data-page="Projects"],[data-page="Blog"]) .paper-links button { margin:0; padding:7px 8px; border-radius:0; background:none; font:400 12px/1.5 var(--font-sans); overflow-wrap:anywhere; }
-body:is([data-page="Projects"],[data-page="Blog"]) .paper-links button:hover { background:none; color:var(--ink); }
-body:is([data-page="Projects"],[data-page="Blog"]) .paper-links button[aria-current="true"] { background:none; color:var(--accent); }
-.reading-head,.blog-intro { display:block; margin:0 0 20px; padding:0 0 24px; border-bottom:1px solid var(--line-soft); }
-.reading-head .eyebrow,.blog-intro .eyebrow { margin:0 0 10px; font:500 10.5px/1.5 var(--font-mono); letter-spacing:.14em; color:var(--accent); }
-.reading-head h1,.blog-intro h1 { margin:12px 0 14px; font:550 clamp(34px,4.4vw,48px)/1.2 var(--font-serif); letter-spacing:-.02em; }
-.reading-head p,.blog-intro>p:last-child { margin:0; max-width:60ch; color:var(--muted); font:400 14.5px/1.8 var(--font-sans); }
-.project-item,.note-card { display:flex; flex-direction:column; padding:24px 0 26px; border:0; border-top:1px solid var(--line-soft); text-decoration:none; transition:none; }
-.project-item h2,.note-card h3 { margin:9px 0 10px; font:550 clamp(21px,2.1vw,27px)/1.38 var(--font-serif); letter-spacing:-.02em; color:var(--ink); transition:none; }
-.project-item p,.note-card>p { margin:0 0 14px; max-width:72ch; color:var(--muted); font:400 14px/1.8 var(--font-sans); }
-.note-card .card-arrow { display:none; }
-.project-item:hover,.note-card:hover,.note-card:hover h3 { color:var(--ink); background:none; }
-@media(max-width:1050px) { body:is([data-page="Projects"],[data-page="Blog"]) .docs { grid-template-columns:150px minmax(0,1fr); gap:24px; } }
-@media(max-width:760px) {
- body:is([data-page="Projects"],[data-page="Blog"]) .docs { grid-template-columns:minmax(0,1fr); gap:22px; }
- body:is([data-page="Projects"],[data-page="Blog"]) .paper-links { display:flex; flex-wrap:wrap; gap:6px 14px; }
- .reading-head h1,.blog-intro h1 { font-size:34px; }
+/* Shared index and reader layout. Keep both sidebars out of the text flow. */
+body:is([data-page="Projects"], [data-page="Blog"]) main {
+  max-width: none;
+  padding-inline: clamp(20px, 2vw, 32px);
 }
 
-/* Shared heading entrance for Projects and Blog. */
-.motion .reading-head h1,.motion .blog-intro h1,.motion .project-title-row h2,.motion .note-article .paper-title { animation:document-title-in .45s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes document-title-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-@media(prefers-reduced-motion:reduce) { .motion .reading-head h1,.motion .blog-intro h1,.motion .project-title-row h2,.motion .note-article .paper-title { animation:none; } }
+.docs {
+  --rail: clamp(150px, 13vw, 188px);
+  --gutter: clamp(24px, 2.25vw, 40px);
+  flex: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gutter);
+  align-items: start;
+  padding-block: 44px 36px;
+}
 
-/* Collection shell: overview and document navigation share the same structure. */
-.docs .library .count { margin:0 0 10px; font:400 11px/1.6 var(--font-mono); color:var(--muted); }
-.docs .collection-intro { margin:0 0 20px; }
-.collection-heading { display:none; }
+.docs:not(.is-document) {
+  max-width: 1240px;
+  margin-inline: auto;
+  column-gap: clamp(34px, 4vw, 70px);
+}
 
-/* Blog filters replace the duplicate title list; articles keep a compact rhythm. */
-.collection-tags { display:flex; flex-wrap:wrap; gap:3px 10px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft); }
-body[data-page="Blog"] .collection-tags button { width:auto; min-height:28px; padding:3px 0; font-size:11px; border:0; border-bottom:1px solid transparent; }
-body[data-page="Blog"] .paper-links button[aria-pressed="true"] { color:var(--accent); border-left-color:var(--accent); }
-body[data-page="Blog"] .collection-tags button[aria-pressed="true"] { border-left:0; border-bottom-color:var(--accent); }
-.note-card .blog-entry-foot { margin-top:0; padding-top:0; }
-.note-card .blog-entry-foot>span { margin-left:0; }
-.note-card .blog-entry-meta { justify-content:flex-start; gap:8px 16px; }
+.docs.with-toc {
+  grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail);
+}
 
-/* The same drafting accents as the homepage, outside reading copy. */
-.reading-head,.blog-intro { position:relative; padding:20px 0 26px; }
-.reading-head::after,.blog-intro::after { content:"+"; position:absolute; right:0; top:14px; color:var(--accent); font:300 18px/1 var(--font-mono); opacity:.65; }
-.reading-head h1,.blog-intro h1 { font-weight:650; letter-spacing:-.045em; }
-body:is([data-page="Projects"],[data-page="Blog"]) .library { border-top:1px solid var(--line-soft); padding-top:14px; }
-.project-item,.note-card { position:relative; }
-.project-item h2,.note-card h3 { font-weight:550; }
+.docs.load-error { display: block; }
+.docs.load-error .library { display: none; }
+.docs > * { min-width: 0; }
+#detail { overflow-wrap: anywhere; }
+#detail h1:focus, .markdown-body [tabindex="-1"]:focus { outline: none; }
+.empty { padding-block: 32px; color: var(--muted); }
+.library, .toc {
+  position: sticky;
+  top: calc(var(--masthead-offset) + 12px);
+}
 
-/* Keep long documentation readable without changing the shared page width. */
-body:is([data-page="Projects"],[data-page="Blog"]) .docs>*,
-body:is([data-page="Projects"],[data-page="Blog"]) .markdown-body { min-width:0; }
-.markdown-body :is(h1,h2,h3,h4,h5,h6) { text-wrap:pretty; overflow-wrap:anywhere; }
-.markdown-body :is(pre,table) { overscroll-behavior-inline:contain; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
-.markdown-body table { overflow-wrap:normal; }
-.markdown-body :is(td,th) { min-width:100px; }
-.markdown-body a { text-decoration-thickness:1px; text-underline-offset:4px; }
-@media(max-width:760px) {
- .reading-head,.blog-intro { padding-top:12px; padding-bottom:20px; margin-bottom:14px; }
- .project-item,.note-card { padding-block:20px; }
- .markdown-body :is(pre,table) { max-width:100%; }
+.docs .sticky {
+  max-height: calc(100dvh - var(--masthead-offset) - 42px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.library .count, .toc .label {
+  margin: 0 0 14px;
+  font: 500 11px/1.5 var(--font-mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+
+.paper-links { display: grid; gap: 3px; }
+.paper-links :is(a,button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  text-decoration: none;
+  text-align: left;
+  background: transparent;
+  color: var(--muted);
+  font: 450 13.5px/1.5 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.paper-links button span { font: 12px/1 var(--font-mono); }
+.paper-links :is(a,button):hover { color: var(--ink); }
+.paper-links > :is([aria-current="page"],[aria-pressed="true"]) {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+.library :focus-visible, .toc :focus-visible, .compact-toc :focus-visible { outline-offset: -2px; }
+
+.collection-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.collection-tags button {
+  min-height: 32px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  font-size: 12px;
+}
+.collection-tags button[aria-pressed="true"] {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+
+/* One rule per row, with the metadata aligned on the same axis. */
+.reading-head {
+  position: relative;
+  padding-bottom: 26px;
+}
+.reading-head .eyebrow {
+  margin-bottom: 10px;
+  font: 500 11px/1.5 var(--font-mono);
+}
+.reading-head .eyebrow::before {
+  width: 25px;
+  height: 1px;
+  vertical-align: middle;
+}
+.reading-head h1 {
+  margin: 0 0 10px;
+  font: 650 clamp(38px, 4.4vw, 54px)/1.15 var(--font-ui);
+  letter-spacing: -.045em;
+}
+.reading-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.index-count {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font: 400 12px/1.5 var(--font-mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.project-item, .note-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: clamp(16px, 3vw, 44px);
+  row-gap: 8px;
+  border-top: 1px solid var(--line-soft);
+  padding: 24px 0;
+  text-decoration: none;
+  transition: none;
+}
+:is(.project-item,.note-card):hover { color: var(--ink); }
+:is(.project-item,.note-card) h2 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font: 600 clamp(20px, 2.1vw, 25px)/1.3 var(--font-ui);
+  letter-spacing: -.02em;
+  text-wrap: pretty;
+}
+:is(.project-item,.note-card) > p {
+  grid-column: 1;
+  margin: 0;
+  max-width: 76ch;
+  color: var(--muted);
+  font: 400 14.5px/1.75 var(--font-sans);
+  text-wrap: pretty;
+}
+.note-card .tags { grid-column: 1; }
+.project-meta, .blog-entry-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--muted);
+  font: 400 12px/1.65 var(--font-mono);
+}
+.project-item .project-meta, .blog-entry-meta {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-content: flex-end;
+}
+.blog-entry-meta {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  font-size: 11.5px;
+}
+.blog-entry-meta time { font: inherit; }
+.language, .entry-kind { color: var(--accent); }
+.motion :is(.reading-head h1,.project-title-row h1,.note-article .paper-title) {
+  animation: document-title-in .42s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes document-title-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Desktop sidebar and compact contents use the same anchor list. */
+.document-tools { position: relative; margin-bottom: 18px; }
+.back-library {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.toc nav, .compact-toc nav { display: grid; }
+:is(.toc,.compact-toc) nav a {
+  display: block;
+  padding: 6px 6px 6px calc(12px + var(--depth,0) * 12px);
+  border-left: 1px solid var(--line-soft);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+:is(.toc,.compact-toc) nav a:hover { color: var(--ink); }
+:is(.toc,.compact-toc) nav a[aria-current="location"] {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+.compact-toc summary {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  list-style: none;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+}
+.compact-toc summary::-webkit-details-marker { display: none; }
+.compact-toc summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-right: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--accent);
+  transform: translateY(-2px) rotate(45deg);
+}
+.compact-toc[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.compact-toc nav {
+  max-height: min(50dvh, 380px);
+  margin: 12px 0 20px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.compact-toc nav a { font-size: 14px; padding-block: 9px; }
+
+@media (min-width: 1051px) {
+  body[data-page="Projects"] .document-tools { display: none; }
+}
+@media (max-width: 1050px) {
+  .docs:not(.is-document) { column-gap: 26px; }
+  .project-item, .note-card { grid-template-columns: 1fr; }
+  .project-item .project-meta, .blog-entry-meta {
+    grid-column: 1;
+    grid-row: 3;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px 16px;
+  }
+  .blog-entry-meta { grid-row: 1; }
+  .note-card h2 { grid-row: 2; }
+}
+@media (max-width: 760px) {
+  .docs {
+    grid-template-columns: minmax(0,1fr);
+    gap: 0;
+    padding-block: 28px;
+    align-content: start;
+  }
+  .is-document { padding-top: 15px; }
+  .is-document .library, body[data-page="Projects"] .library { display: none; }
+  .library { position: static; }
+  .library .sticky { max-height: none; overflow: visible; }
+  .library .count { display: none; }
+  .reading-head { padding-bottom: 20px; }
+  .reading-head p { font-size: 14px; }
+  .reading-head .eyebrow { font-size: 10px; }
+  .index-count { font-size: 11px; }
+  .project-item, .note-card { padding-block: 20px; }
+  .blog-entry-meta { font-size: 11px; }
+  .blog-entry-meta .entry-kind { flex-basis: 100%; }
+  .back-library, .compact-toc summary { min-height: 40px; }
+  .document-tools { margin-bottom: 12px; }
+  body[data-page="Blog"] .docs:not(.is-document) :is(.reading-content,#detail) {
+    display: contents;
+  }
+  .reading-head { grid-row: 1; }
+  .paper-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 20px;
+    padding-bottom: 14px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .paper-links > button {
+    border: 0;
+    min-height: 40px;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+  .paper-links button span { font-size: 11px; }
+  .collection-tags { margin: 0; padding: 0; border: 0; width: 100%; }
+  .collection-tags button { font-size: 11.5px; }
+}
+@media (max-width: 360px) {
+  .paper-links { column-gap: 12px; }
+  .collection-tags { gap: 2px 10px; }
 }

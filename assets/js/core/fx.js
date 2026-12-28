@@ -1,6 +1,6 @@
 // Motion vocabulary shared by every page: signals decode and headings are wiped in.
 // Everything here is a no-op when the reader prefers reduced motion.
-import { reducedMotion } from './dom.js';
+import { reducedMotion } from './dom.js?v=d253863f81';
 
 export const motion = () => document.documentElement.classList.contains('motion') && !reducedMotion();
 

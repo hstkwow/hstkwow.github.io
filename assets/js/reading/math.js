@@ -21,18 +21,6 @@ export function loadMath() {
   return loading;
 }
 
-// Warm the HTTP cache while the reader is still browsing the collection.
-export function prefetchMath() {
-  const net = navigator.connection;
-  if (net && (net.saveData || /2g/.test(net.effectiveType))) return;
-  if (loading || document.querySelector(`link[href="${SRC}"]`)) return;
-  const link = document.createElement('link');
-  link.rel = 'prefetch';
-  link.href = SRC;
-  link.as = 'script';
-  document.head.append(link);
-}
-
 export async function typeset(element) {
   await loadMath();
   await window.MathJax.typesetPromise([element]);

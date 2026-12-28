@@ -1,88 +1,95 @@
 // Project metadata and README snapshots are refreshed at build time.
-import '../core/site.js?v=2a10eda844';
-import { $, escapeHTML as esc } from '../core/dom.js';
-import { scramble } from '../core/fx.js';
-import { mountCollection, collectionHeader, renderCollectionNav } from '../core/collection.js?v=ae90447bf6';
-mountCollection({ label: 'Projects', tocId: 'project-toc' });
-let projects = [];
-try {
-  const response = await fetch(new URL('../../data/projects.json', import.meta.url), { cache: 'no-cache' });
-  if (!response.ok) throw Error(response.status);
-  projects = await response.json();
-} catch {
-  $('detail').textContent = 'Projects could not be loaded. Please refresh to try again.';
-}
+import '../core/site.js?v=fb28fff064';
+import { $, escapeHTML as esc } from '../core/dom.js?v=d253863f81';
+import { loadProjects } from '../core/data.js?v=684d499f1f';
+import { scramble } from '../core/fx.js?v=60a4176a41';
+import { mountCollection, collectionHeader, renderCollectionNav, revealFragment } from '../core/collection.js?v=e92bed2a1f';
 
-let revision = 0;
-const requested = () => new URL(location.href).searchParams.get('project');
-let selected = requested();
+const collection = mountCollection({ label: 'Projects', tocId: 'project-toc' });
+const detail = $('detail');
 const bodies = new Map();
-const toc = $('project-toc');
-let headings = [], tocQueued = false;
-function updateToc() {
-  tocQueued = false;
-  if (!headings.length) return;
-  let current = headings[0].id;
-  for (const heading of headings) {
-    if (heading.getBoundingClientRect().top <= 132) current = heading.id;
-    else break;
-  }
-  for (const link of toc.querySelectorAll('a')) {
-    const active = link.dataset.target === current;
-    link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  }
-}
-addEventListener('scroll', () => {
-  if (!tocQueued) { tocQueued = true; requestAnimationFrame(updateToc); }
-}, { passive: true });
-addEventListener('resize', updateToc);
+let projects;
 
-function choose(id) {
-  const url = new URL(location.href); url.hash = '';
-  if (id) url.searchParams.set('project', id); else url.searchParams.delete('project');
-  history.pushState({}, '', url); selected = id; render();
+function projectMeta(project, showLink = false) {
+  return `<div class="project-meta">
+    ${project.language ? `<span class="language">${esc(project.language)}</span>` : ''}
+    <span aria-label="${esc(project.stars)} stars">★ ${esc(project.stars)}</span>
+    ${showLink ? `<a href="${esc(project.repo)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : ''}
+  </div>`;
 }
 
-async function render() {
-  const version = ++revision;
-  const matches = projects;
-  renderCollectionNav({ items: matches, selectedId: selected, allLabel: 'All projects', noun: 'project', onAll: () => choose(null), onSelect: project => choose(project.id) });
-  toc.replaceChildren(); headings = [];
-  const project = matches.find(p => p.id === selected);
-  document.body.classList.toggle('project-detail', Boolean(project));
-  document.title = project ? `${project.title} · Projects · HSTK` : 'Projects · HSTK';
-  if (!project) {
-    $('detail').innerHTML = `${collectionHeader({ title: 'Projects', eyebrow: 'SELECTED WORK', description: 'Public repositories, experiments, and things I’ve built.' })}<div class="project-index">${matches.map(p => `<a class="project-item" href="projects.html?project=${encodeURIComponent(p.id)}"><h2>${esc(p.title)}</h2>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<div class="project-meta"><span>${esc(p.language || 'Language not specified')}</span><span>★ ${esc(p.stars)}</span></div></a>`).join('') || '<p class="empty">No matching projects.</p>'}</div>`;
-    scramble($('detail').querySelector('.eyebrow'), 700);
-    return;
-  }
-  $('detail').innerHTML = `<article class="project-entry"><header class="project-header"><div class="project-title-row"><h2>${esc(project.title)}</h2><div class="project-meta"><span>${esc(project.language)}</span><span>★ ${esc(project.stars)}</span><a href="${esc(project.repo)}" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>${project.summary ? `<p>${esc(project.summary)}</p>` : ''}</header><div class="markdown-body" aria-busy="true">Loading README…</div></article>`;
+function overview() {
+  collection.reset();
+  document.title = 'Projects · HSTK';
+  detail.innerHTML = collectionHeader({
+    title: 'Projects', eyebrow: 'SELECTED WORK',
+    description: 'Software for connected devices, web applications and computer graphics.',
+    count: `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`
+  }) + `<div class="project-index">${projects.map(project => `
+    <a class="project-item" href="projects.html?project=${encodeURIComponent(project.id)}">
+      <h2>${esc(project.title)}</h2>
+      ${project.summary ? `<p>${esc(project.summary)}</p>` : ''}
+      ${projectMeta(project)}
+    </a>`).join('') || '<p class="empty">No public projects yet.</p>'}</div>`;
+  scramble(detail.querySelector('.eyebrow'), 700);
+}
+
+async function show(project) {
+  collection.reset({ label: 'All projects', href: 'projects.html' });
+  document.title = `${project.title} · Projects · HSTK`;
+  detail.innerHTML = `<article class="project-entry">
+    <header class="project-header">
+      <div class="project-title-row"><h1 tabindex="-1">${esc(project.title)}</h1>${projectMeta(project, true)}</div>
+      ${project.summary ? `<p>${esc(project.summary)}</p>` : ''}
+    </header>
+    <div class="markdown-body" aria-busy="true">Loading README…</div>
+  </article>`;
+  const container = detail.querySelector('.markdown-body');
   try {
-    if (!bodies.has(project.id)) bodies.set(project.id, fetch(`${project.readme}?v=${project.version}`).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { bodies.delete(project.id); throw e; }));
-    const body = await bodies.get(project.id);
-    if (version !== revision) return;
-    const container = $('detail').querySelector('.markdown-body'); container.innerHTML = body.html; container.removeAttribute('aria-busy');
-    headings = [...container.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h => h.id);
-    const baseLevel = Math.min(...headings.map(h => Number(h.tagName.slice(1))));
-    for (const heading of headings) {
-      const a = document.createElement('a'); a.href = '#' + encodeURIComponent(heading.id);
-      a.textContent = heading.textContent; a.dataset.target = heading.id;
-      a.className = 'project-toc-entry';
-      a.style.setProperty('--depth', Number(heading.tagName.slice(1)) - baseLevel); toc.append(a);
+    if (!bodies.has(project.id)) {
+      bodies.set(project.id, fetch(`${project.readme}?v=${project.version}`).then(response => {
+        if (!response.ok) throw Error(response.status);
+        return response.json();
+      }).catch(error => { bodies.delete(project.id); throw error; }));
     }
-    updateToc();
-    container.addEventListener('load', updateToc, true);
+    const body = await bodies.get(project.id);
+    if (!container.isConnected) return;
+    container.innerHTML = body.html;
+    const first = container.querySelector(':scope > h1:first-child');
+    if (first?.textContent.trim().toLowerCase() === project.title.toLowerCase()) {
+      detail.querySelector('h1').id = first.id;
+      first.remove();
+    }
+    // Keep the README's anchors and nested headings below the page title.
+    if (container.querySelector('h1')) {
+      for (const heading of container.querySelectorAll('h1,h2,h3,h4,h5')) {
+        const nested = document.createElement('h' + (Number(heading.tagName[1]) + 1));
+        nested.id = heading.id;
+        nested.append(...heading.childNodes);
+        heading.replaceWith(nested);
+      }
+    }
+    collection.attach(container);
+    revealFragment();
   } catch {
-    if (version === revision) $('detail').querySelector('.markdown-body').textContent = 'README could not be loaded. Open GitHub to view the documentation.';
+    container.textContent = 'README could not be loaded. Open GitHub to view the documentation.';
+  } finally {
+    container.removeAttribute('aria-busy');
   }
 }
-$('detail').addEventListener('click', e => {
-  const a = e.target.closest('a');
-  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || a.target) return;
-  const url = new URL(a.href, location.href);
-  if (url.origin === location.origin && url.pathname === location.pathname && !url.hash) { e.preventDefault(); choose(url.searchParams.get('project')); }
-});
-addEventListener('popstate', () => { selected = requested(); render(); });
-render();
+
+function render() {
+  const id = new URL(location.href).searchParams.get('project');
+  const project = projects.find(item => item.id === id);
+  renderCollectionNav({ items: projects, selectedId: project?.id ?? null });
+  if (project) return show(project);
+  overview();
+}
+
+try {
+  projects = await loadProjects();
+} catch {
+  detail.innerHTML = '<p class="empty">The project list could not be loaded. <a href="projects.html">Try again</a></p>';
+  $('main-content').classList.add('load-error');
+}
+if (projects) collection.start(render);

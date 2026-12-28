@@ -3,8 +3,8 @@
 // An ink-drawn globe: land as a dot matrix, a faint graticule, and a sun-synchronous satellite
 // whose ground track and imaging swath trail across the surface while the Earth turns beneath
 // the orbit. Drawn with the page's own colour tokens so it reads as part of the print.
-import { POINTS, LAND } from '../../data/land.js';
-import { reducedMotion } from '../core/dom.js';
+import { POINTS, LAND } from '../../data/land.js?v=aedec74a2e';
+import { reducedMotion } from '../core/dom.js?v=d253863f81';
 
 const RAD = Math.PI / 180;
 const ORBIT_SECONDS = 18;          // one revolution of the satellite
@@ -16,7 +16,6 @@ const HOME = { lat: 39.07, lon: 117.10, name: 'TIANJIN' };
 const DEFAULT_YAW = -HOME.lon * RAD + 0.35;
 const DEFAULT_PITCH = 0.42;
 const DOT_BUCKETS = 12;
-const INTRO_SPEED = 2;             // play the opening draw-in at double speed (~1.2s total)
 
 // Precompute (lon, sin(lat), cos(lat)) for each land point once so per-frame projection avoids
 // redundant trig on latitude across thousands of dots.
@@ -51,14 +50,13 @@ export function initGlobe(figure) {
   if (!ctx) return false;
 
   const land = landPoints();
-  const still = reducedMotion();
+  const toggle = figure.querySelector('.globe-toggle');
   const buckets = Array.from({ length: DOT_BUCKETS }, () => []);
   const state = {
     w: 0, h: 0, dpr: 1,
     yaw: DEFAULT_YAW, pitch: DEFAULT_PITCH, spin: 0,
     drag: null, hover: null,
-    t: 4.2, intro: 99,
-    cxf: 0.5, last: performance.now(),
+    t: 4.2, paused: reducedMotion(), last: 0,
     inView: true, visible: !document.hidden,
     frame: 0, running: false,
     ink: '', accent: '', paper: '',
@@ -81,20 +79,23 @@ export function initGlobe(figure) {
 
   function syncVisibility() {
     state.visible = state.inView && !document.hidden;
-    if (state.visible) request();
+    if (state.visible) { state.last = 0; request(); }
   }
 
   function resize() {
     const r = canvas.getBoundingClientRect();
-    state.dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    if (state.w === r.width && state.h === r.height && state.dpr === dpr) return;
+    state.dpr = dpr;
     state.w = r.width;
     state.h = r.height;
-    state.cxf = parseFloat(getComputedStyle(figure).getPropertyValue('--globe-x')) || 0.5;
-    canvas.width = Math.round(r.width * state.dpr);
-    canvas.height = Math.round(r.height * state.dpr);
+    state.hover = null;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    draw(); // Resizing a canvas clears it, even when animation is paused.
   }
 
-  const radius = () => Math.min(state.w * 0.3, state.h * 0.33);
+  const radius = () => Math.min(state.w * .35, state.h * .36);
 
   function project(lon, lat, k, theta, view) {
     const L = lon + theta + state.yaw, c = Math.cos(lat);
@@ -198,12 +199,11 @@ export function initGlobe(figure) {
     return parts;
   }
 
-  function drawCraft(view, t, alpha) {
-    if (alpha <= 0) return;
+  function drawCraft(view, t) {
     const r = satVec(t), v = norm(add(satVec(t + 0.02), r, -1));
     const vh = norm(add(v, r, -dot(v, r))), nh = cross(r, vh);
     const centre = [r[0] * ALTITUDE, r[1] * ALTITUDE, r[2] * ALTITUDE];
-    const S = Math.max(0.035, 13 / view.R);
+    const S = .07; // Keep the spacecraft proportional to Earth on small screens.
     const world = m => add(add(add(centre, vh, m[0] * S), nh, m[1] * S), r, m[2] * S);
     const screen = m => { const w = toView(world(m)); return { x: view.cx + w[0] * view.R, y: view.cy - w[1] * view.R, z: w[2] }; };
     const dirView = m => toView(norm(add(add(vh.map(x => x * m[0]), nh, m[1]), r, m[2])));
@@ -217,7 +217,6 @@ export function initGlobe(figure) {
     }).sort((a, b) => a.z - b.z);
 
     ctx.save();
-    ctx.globalAlpha = alpha;
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     const stroke = (a, b) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
     for (const it of items) {
@@ -272,26 +271,37 @@ export function initGlobe(figure) {
     if (!w || !h) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const R = radius(), view = { cx: w * state.cxf, cy: h / 2, R, x: 0, y: 0, z: 0 };
+    const R = radius(), view = { cx: w / 2, cy: h / 2, R, x: 0, y: 0, z: 0 };
     const theta = thetaAt(state.t);
-    const I = state.intro, clamp = x => Math.max(0, Math.min(1, x)), ease = x => 1 - Math.pow(1 - x, 3);
-    const limb = ease(clamp(I / 0.9)), grat = clamp((I - 0.4) / 0.8), scan = ease(clamp((I - 0.3) / 1.6));
-    const trailDrawn = ease(clamp((I - 1.1) / 1.1)), live = clamp((I - 1.9) / 0.5);
-    const scanY = view.cy - R + 2 * R * scan;
+
+    // Angular ticks sit outside the limb, in the same frame as the orbit.
+    ctx.save();
+    ctx.translate(view.cx, view.cy);
+    ctx.strokeStyle = `rgba(${ink},.32)`;
+    ctx.lineWidth = .85;
+    ctx.beginPath();
+    for (let n = 0; n < 72; n++) {
+      const outer = R * 1.29;
+      ctx.moveTo(0, -outer);
+      ctx.lineTo(0, -outer + (n % 6 === 0 ? 7 : 2.5));
+      ctx.rotate(Math.PI / 36);
+    }
+    ctx.stroke();
+    ctx.restore();
 
     // Disc and limb.
     const halo = ctx.createRadialGradient(view.cx, view.cy, R, view.cx, view.cy, R * 1.16);
-    halo.addColorStop(0, `rgba(${accent},${(0.1 * limb).toFixed(3)})`);
+    halo.addColorStop(0, `rgba(${accent},.11)`);
     halo.addColorStop(1, `rgba(${accent},0)`);
     ctx.fillStyle = halo;
     ctx.beginPath(); ctx.arc(view.cx, view.cy, R * 1.16, 0, 2 * Math.PI); ctx.fill();
     ctx.fillStyle = `rgb(${state.paper})`;
     ctx.beginPath(); ctx.arc(view.cx, view.cy, R, 0, 2 * Math.PI); ctx.fill();
     ctx.strokeStyle = `rgba(${ink},.85)`; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.arc(view.cx, view.cy, R, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * limb); ctx.stroke();
+    ctx.beginPath(); ctx.arc(view.cx, view.cy, R, 0, 2 * Math.PI); ctx.stroke();
 
     // Graticule: front hemisphere only.
-    ctx.strokeStyle = `rgba(${ink},${(0.16 * grat).toFixed(3)})`; ctx.lineWidth = .8;
+    ctx.strokeStyle = `rgba(${ink},.18)`; ctx.lineWidth = .8;
     ctx.beginPath();
     const p = { ...view };
     const line = (lon0, lat0, lon1, lat1, steps) => {
@@ -317,7 +327,6 @@ export function initGlobe(figure) {
       const z = sinLat * spPitch + z0 * cpPitch;
       if (z <= 0.02) continue;
       const py = view.cy - (sinLat * cpPitch - z0 * spPitch) * R;
-      if (py > scanY) continue;
       const px = view.cx + cosLat * Math.sin(L) * R;
       const idx = Math.min(DOT_BUCKETS - 1, (z * DOT_BUCKETS) | 0);
       buckets[idx].push(px - halfSize, py - halfSize);
@@ -329,19 +338,26 @@ export function initGlobe(figure) {
       for (let i = 0; i < pts.length; i += 2) ctx.fillRect(pts[i], pts[i + 1], size, size);
     }
 
-    // Imaging scan line during initial intro.
-    if (scan > 0 && scan < 1) {
-      const half = Math.sqrt(Math.max(0, R * R - (scanY - view.cy) ** 2));
-      const glow = ctx.createLinearGradient(0, scanY - 28, 0, scanY);
-      glow.addColorStop(0, `rgba(${accent},0)`); glow.addColorStop(1, `rgba(${accent},.22)`);
-      ctx.save();
-      ctx.beginPath(); ctx.arc(view.cx, view.cy, R, 0, 2 * Math.PI); ctx.clip();
-      ctx.fillStyle = glow; ctx.fillRect(view.cx - R, scanY - 28, 2 * R, 28);
-      ctx.restore();
-      ctx.strokeStyle = `rgb(${accent})`; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(view.cx - half - 14, scanY); ctx.lineTo(view.cx + half + 14, scanY); ctx.stroke();
+    // Project the orbit at spacecraft altitude. Hide the part behind Earth.
+    ctx.save();
+    ctx.strokeStyle = `rgba(${accent},.75)`;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    let penDown = false;
+    for (let i = 0; i <= 180; i++) {
+      const pos = orbit(i * 2 * RAD);
+      project(pos.L - theta, pos.lat, ALTITUDE, theta, p);
+      if (p.z < 0 && Math.hypot(p.x - view.cx, p.y - view.cy) < R) {
+        penDown = false;
+        continue;
+      }
+      if (penDown) ctx.lineTo(p.x, p.y);
+      else ctx.moveTo(p.x, p.y);
+      penDown = true;
     }
-    ctx.globalAlpha = clamp((I - 1.1) / 0.3);
+    ctx.stroke();
+    ctx.restore();
 
     // Ground track & swath.
     const now = state.t, track = 96, span = ORBIT_SECONDS * 0.5, lead = 30, leadSpan = ORBIT_SECONDS * 0.18;
@@ -356,7 +372,6 @@ export function initGlobe(figure) {
     const mid = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
     for (let i = 1; i < samples.length; i++) {
       const a = samples[i - 1], b = samples[i];
-      if (b.age > trailDrawn) continue;
       if (a.c.z <= 0 || b.c.z <= 0) continue;
       const fade = Math.pow(Math.max(0, 1 - b.age), 1.3) * Math.min(1, b.c.z * 3);
       if (fade < 0.01) continue;
@@ -392,7 +407,6 @@ export function initGlobe(figure) {
     }
 
     // Home marker (Tianjin).
-    ctx.globalAlpha = clamp((I - 1.5) / 0.4);
     project(HOME.lon * RAD, HOME.lat * RAD, 1, theta, p);
     const sat = orbit(uAt(now)), satLon = sat.L - theta;
     const near = Math.acos(Math.min(1, Math.sin(sat.lat) * Math.sin(HOME.lat * RAD) + Math.cos(sat.lat) * Math.cos(HOME.lat * RAD) * Math.cos(satLon - HOME.lon * RAD))) < 9 * RAD;
@@ -413,7 +427,6 @@ export function initGlobe(figure) {
     }
 
     // Satellite & imaging beam.
-    ctx.globalAlpha = live;
     const sp = project(satLon, sat.lat, ALTITUDE, theta, { ...view });
     const hidden = sp.z < 0 && Math.hypot(sp.x - view.cx, sp.y - view.cy) < R;
     const here = samples[samples.length - 1];
@@ -430,8 +443,7 @@ export function initGlobe(figure) {
       ctx.fillStyle = `rgb(${accent})`;
       ctx.beginPath(); ctx.arc(here.c.x, here.c.y, 2.4, 0, 2 * Math.PI); ctx.fill();
     }
-    if (!hidden) drawCraft(view, now, live);
-    ctx.globalAlpha = 1;
+    if (!hidden) drawCraft(view, now);
 
     // Surface hover crosshair.
     if (state.hover) {
@@ -446,39 +458,72 @@ export function initGlobe(figure) {
     }
 
     // Live telemetry readout.
-    if (state.frame++ % 6 === 0 && readout) {
-      const wrap = v => ((v / RAD + 540) % 360) - 180;
-      let text = `SSP ${fmt(sat.lat / RAD, 'N', 'S')} ${fmt(wrap(satLon), 'E', 'W')}`;
-      if (state.hover?.lat != null) text = `CURSOR ${fmt(state.hover.lat, 'N', 'S')} ${fmt(state.hover.lon, 'E', 'W')}`;
-      if (readout.textContent !== text) readout.textContent = text;
+    if (readout && (state.paused || state.frame++ % 6 === 0)) {
+      const wrap = v => ((v / RAD % 360 + 540) % 360) - 180;
+      let text = `${fmt(sat.lat / RAD, 'N', 'S')} ${fmt(wrap(satLon), 'E', 'W')}`;
+      if (state.hover?.lat != null) text = `${fmt(state.hover.lat, 'N', 'S')} ${fmt(state.hover.lon, 'E', 'W')}`;
+      if (readout.textContent !== text) {
+        readout.textContent = text;
+        readout.title = state.hover?.lat != null ? 'Cursor position' : 'Simulated satellite ground position';
+      }
     }
   }
 
   function unproject(x, y) {
     const R = radius();
-    const X = (x - state.w * state.cxf) / R, Y = -(y - state.h / 2) / R, r2 = X * X + Y * Y;
+    const X = (x - state.w / 2) / R, Y = -(y - state.h / 2) / R, r2 = X * X + Y * Y;
     if (r2 > 1) return null;
     const Z = Math.sqrt(1 - r2), sp = Math.sin(state.pitch), cp = Math.cos(state.pitch);
     const y0 = Y * cp + Z * sp, z0 = -Y * sp + Z * cp;
     const lon = Math.atan2(X, z0) - thetaAt(state.t) - state.yaw;
-    return { lat: Math.asin(y0) / RAD, lon: ((lon / RAD + 540) % 360) - 180 };
+    return { lat: Math.asin(y0) / RAD, lon: ((lon / RAD % 360 + 540) % 360) - 180 };
   }
 
   function tick(now) {
     state.running = false;
     if (!state.visible) return;
-    const dt = Math.min(0.05, (now - state.last) / 1000);
+    // A slow orbit only needs 30 frames per second. Dragging follows each input.
+    if (!state.paused && !state.drag && now - state.last < 32) {
+      request();
+      return;
+    }
+    const dt = state.last ? Math.min(.08, (now - state.last) / 1000) : 0;
     state.last = now;
-    if (!still) { state.t += dt; state.intro += dt * INTRO_SPEED; }
-    if (!state.drag) { state.yaw += state.spin * dt; state.spin *= Math.pow(0.04, dt); }
+    if (!state.paused) {
+      state.t += dt;
+      if (!state.drag) {
+        state.yaw += state.spin * dt;
+        state.spin *= Math.pow(.04, dt);
+      }
+    }
     if (state.hover) Object.assign(state.hover, unproject(state.hover.x, state.hover.y) || { lat: null, lon: null });
     draw();
-    if (!still || state.intro < 3 || state.drag || Math.abs(state.spin) > 0.002) request();
+    if (!state.paused) request();
   }
-  function request() { if (!state.running && state.visible) { state.running = true; state.last = performance.now(); requestAnimationFrame(tick); } }
+
+  function request() {
+    if (state.running || !state.visible) return;
+    state.running = true;
+    requestAnimationFrame(tick);
+  }
+
+  function setPaused(paused) {
+    state.paused = paused;
+    state.last = state.spin = 0;
+    toggle.classList.toggle('paused', paused);
+    toggle.title = paused ? 'Play animation' : 'Pause animation';
+    toggle.setAttribute('aria-label', toggle.title);
+    request();
+  }
+
+  toggle.addEventListener('click', () => setPaused(!state.paused));
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => {
+    if (e.matches) setPaused(true);
+  });
 
   const local = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   canvas.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
     state.drag = { ...local(e), time: performance.now() };
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('dragging');
@@ -491,7 +536,7 @@ export function initGlobe(figure) {
       const dYaw = (q.x - state.drag.x) / R, dt = Math.max(1, now - state.drag.time) / 1000;
       state.yaw += dYaw;
       state.pitch = Math.max(-1.2, Math.min(1.2, state.pitch + (q.y - state.drag.y) / R));
-      state.spin = dYaw / dt;
+      state.spin = state.paused ? 0 : Math.max(-3, Math.min(3, dYaw / dt));
       state.drag = { ...q, time: now };
     }
     request();
@@ -516,13 +561,14 @@ export function initGlobe(figure) {
   });
 
   document.addEventListener('themechange', () => { theme(); request(); });
-  new ResizeObserver(() => { resize(); request(); }).observe(canvas);
+  new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => { state.inView = entry.isIntersecting; syncVisibility(); }).observe(canvas);
   document.addEventListener('visibilitychange', syncVisibility);
 
   canvas.hidden = false;
+  figure.querySelector('.caption').hidden = false;
+  setPaused(state.paused);
   resize();
-  draw();
   requestAnimationFrame(() => {
     figure.classList.add('globe-ready');
     figure.querySelector('svg')?.setAttribute('aria-hidden', 'true');

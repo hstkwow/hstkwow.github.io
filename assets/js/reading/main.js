@@ -1,15 +1,15 @@
 // Blog collection and article viewer.
-import '../core/site.js?v=2a10eda844';
-import { $, escapeHTML, idle } from '../core/dom.js';
-import { loadManifest, loadNote } from '../core/data.js';
-import { typeset, clearMath, prefetchMath } from './math.js';
-import { openImage } from './lightbox.js';
-import { scramble } from '../core/fx.js';
-import { mountCollection, collectionHeader, renderCollectionFilters } from '../core/collection.js?v=ae90447bf6';
-mountCollection({ label: 'Blog', tocId: 'toc-links' });
+import '../core/site.js?v=fb28fff064';
+import { $, escapeHTML } from '../core/dom.js?v=d253863f81';
+import { loadManifest, loadNote } from '../core/data.js?v=684d499f1f';
+import { typeset, clearMath } from './math.js?v=436fb72366';
+import { openImage } from './lightbox.js?v=bb6309a0d7';
+import { scramble } from '../core/fx.js?v=60a4176a41';
+import { mountCollection, collectionHeader, renderCollectionFilters, revealFragment } from '../core/collection.js?v=e92bed2a1f';
 
-let notes = [], category = 'all', selected = null, revision = 0;
-let activeHeadings = [], tocQueued = false;
+const collection = mountCollection({ label: 'Blog', tocId: 'toc-links' });
+
+let notes, category = 'all', revision = 0;
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Shanghai',
@@ -40,7 +40,7 @@ function span(seconds) {
 }
 
 const labels = { all: 'All posts', blog: 'Articles', concept: 'Notes' };
-const kindLabel = kind => labels[kind] || (kind === 'paper' ? 'Paper note' : kind);
+const kindLabel = kind => ({ blog: 'Article', concept: 'Note', paper: 'Paper note' })[kind] || kind;
 let activeTag = '';
 const tags = note => note.tags.map(t => '<span>' + escapeHTML(t) + '</span>').join('');
 
@@ -51,61 +51,12 @@ function candidates() {
   );
 }
 
-function updateList() {
-  renderCollectionFilters({ items: notes, category, tag: activeTag, labels,
-    onChange: (kind, tag) => { category=kind; activeTag=tag; overview({ push:true }); } });
-}
-
-function reset() {
-  revision++;
-  activeHeadings = [];
-  clearMath($('detail'));
-}
-
-function select(note, { push = true, anchor = '', scroll = false } = {}) {
-  selected = note;
-  if (category !== 'all' && category !== note.kind) {
-    category = Object.hasOwn(labels, note.kind) ? note.kind : 'all';
-    activeTag = '';
-  }
-  document.body.classList.remove('reading-overview');
-  if (push) {
-    const u = new URL(location.href);
-    u.search = '';
-    u.searchParams.set('note', note.id);
-    u.hash = anchor;
-    history.pushState({}, '', u);
-  }
-  updateList();
-  show(note, anchor, scroll);
-}
-
-function jump(anchor) {
-  if (anchor) document.getElementById(anchor)?.scrollIntoView({ block: 'start' });
-}
-
-function attachCodeCopy(container) {
-  for (const pre of container.querySelectorAll('pre')) {
-    const code = pre.querySelector('code');
-    if (!code) continue;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'code-copy';
-    btn.textContent = 'Copy';
-    btn.setAttribute('aria-label', 'Copy code');
-    btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(code.textContent);
-        btn.textContent = 'Copied';
-        btn.classList.add('copied');
-        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
-      } catch {
-        btn.textContent = 'Failed';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
-      }
-    });
-    pre.append(btn);
-  }
+function blogURL(note, kind = category, tag = activeTag) {
+  const params = new URLSearchParams();
+  if (note) params.set('note', note.id);
+  if (kind !== 'all') params.set('view', kind === 'concept' ? 'concepts' : kind);
+  if (tag) params.set('tag', tag);
+  return 'blog.html' + (params.toString() ? '?' + params : '');
 }
 
 function articleNavHTML(note) {
@@ -114,11 +65,11 @@ function articleNavHTML(note) {
   if (idx < 0 || list.length < 2) return '';
   const prev = list[idx - 1], next = list[idx + 1];
   if (!prev && !next) return '';
-  return `<nav class="article-nav" aria-label="Adjacent posts">${prev ? `<a class="prev" href="blog.html?note=${encodeURIComponent(prev.id)}" data-id="${escapeHTML(prev.id)}"><span>← Previous</span><strong>${escapeHTML(prev.title)}</strong></a>` : ''}${next ? `<a class="next" href="blog.html?note=${encodeURIComponent(next.id)}" data-id="${escapeHTML(next.id)}"><span>Next →</span><strong>${escapeHTML(next.title)}</strong></a>` : ''}</nav>`;
+  return `<nav class="article-nav" aria-label="Adjacent posts">${prev ? `<a class="prev" href="${escapeHTML(blogURL(prev))}" data-id="${escapeHTML(prev.id)}"><span>← Previous</span><strong>${escapeHTML(prev.title)}</strong></a>` : ''}${next ? `<a class="next" href="${escapeHTML(blogURL(next))}" data-id="${escapeHTML(next.id)}"><span>Next →</span><strong>${escapeHTML(next.title)}</strong></a>` : ''}</nav>`;
 }
 
-async function show(note, anchor = '', scroll = false) {
-  reset();
+async function show(note) {
+  collection.reset({ label: category === 'all' && !activeTag ? 'All posts' : 'Back to results', href: blogURL() });
   const version = revision;
   document.title = `${note.title} · Blog · HSTK`;
   const published = postDate(note);
@@ -126,12 +77,8 @@ async function show(note, anchor = '', scroll = false) {
     ? `<dl class="note-dates"><div><dt>Started</dt><dd>${escapeHTML(date(note.started_at))}</dd></div><div><dt>Finished</dt><dd>${note.finished_at ? escapeHTML(date(note.finished_at)) : 'In progress'}</dd></div><div><dt>Reading span</dt><dd>${note.started_at ? escapeHTML(span(note.span_seconds)) : 'Not recorded'}</dd></div></dl><p class="timing-note">UTC+08:00 · Elapsed time includes breaks.</p>`
     : published ? `<p class="timing-note">Updated ${escapeHTML(published)}</p>` : '';
 
-  $('detail').innerHTML = `<article class="note-article"><a class="back-library" href="blog.html">← All posts</a><div class="note-heading"><div class="paper-meta">${escapeHTML(kindLabel(note.kind).toUpperCase())} / ${escapeHTML(note.topic)} / ~${note.minutes} MIN READ</div><h2 class="paper-title">${escapeHTML(note.title)}</h2>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><div class="note-info">${note.paper_url ? '<p class="note-source"><a href="' + escapeHTML(note.paper_url) + '" target="_blank" rel="noopener noreferrer">Original paper</a></p>' : ''}${note.publication_status ? '<p class="timing-note">' + escapeHTML(note.publication_status) + '</p>' : ''}${meta}</div></div><div class="markdown-body loading" lang="zh-CN" aria-busy="true"><div class="scan-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div></article>`;
-  $('toc-links').replaceChildren();
+  $('detail').innerHTML = `<article class="note-article"><div class="note-heading"><div class="paper-meta">${escapeHTML(kindLabel(note.kind).toUpperCase())} / ${escapeHTML(note.topic)} / ~${note.minutes} MIN READ</div><h1 tabindex="-1" class="paper-title">${escapeHTML(note.title)}</h1>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><div class="note-info">${note.paper_url ? '<p class="note-source"><a href="' + escapeHTML(note.paper_url) + '" target="_blank" rel="noopener noreferrer">Original paper</a></p>' : ''}${note.publication_status ? '<p class="timing-note">' + escapeHTML(note.publication_status) + '</p>' : ''}${meta}</div></div><div class="markdown-body loading" lang="zh-CN" aria-busy="true"><div class="scan-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div></article>`;
   scramble($('detail').querySelector('.paper-meta'), 650);
-  if (scroll && !anchor) $('detail').scrollIntoView({ block: 'start' });
-  else if (!anchor) window.scrollTo({ top: 0 });
-
   let body;
   try { body = await loadNote(note); }
   catch {
@@ -145,8 +92,7 @@ async function show(note, anchor = '', scroll = false) {
   container.innerHTML = body.html;
   container.classList.remove('loading');
   container.removeAttribute('aria-busy');
-  attachCodeCopy(container);
-  buildToc(container);
+  collection.attach(container);
 
   const navHTML = articleNavHTML(note);
   if (navHTML) container.insertAdjacentHTML('afterend', navHTML);
@@ -158,11 +104,13 @@ async function show(note, anchor = '', scroll = false) {
     image.addEventListener('click', () => openImage(image));
     image.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openImage(image); } });
   }
-  jump(anchor);
+  const initialHash = location.hash;
+  revealFragment();
+  const initialScroll = scrollY;
   if (note.has_math) {
     try {
       await typeset(container);
-      if (version === revision) { jump(anchor); updateActiveToc(); }
+      if (version === revision && location.hash === initialHash && scrollY === initialScroll) revealFragment();
     } catch {
       if (version !== revision) return;
       const p = document.createElement('p');
@@ -173,140 +121,67 @@ async function show(note, anchor = '', scroll = false) {
   }
 }
 
-function updateActiveToc() {
-  tocQueued = false;
-  if (!activeHeadings.length) return;
-  const threshold = 132;
-  let current = activeHeadings[0].id;
-  for (const heading of activeHeadings) {
-    if (heading.getBoundingClientRect().top <= threshold) current = heading.id;
-    else break;
-  }
-  const toc = $('toc-links');
-  for (const a of toc.querySelectorAll('a')) {
-    const isActive = a.dataset.target === current;
-    a.classList.toggle('active', isActive);
-    if (isActive) a.setAttribute('aria-current', 'location');
-    else a.removeAttribute('aria-current');
-  }
+function noteCard(note) {
+  const stamp = note.updated_at || note.published_at || note.date || note.started_at;
+  const otherTags = note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase());
+  return `<a class="note-card" data-id="${escapeHTML(note.id)}" href="${escapeHTML(blogURL(note))}">
+    <div class="blog-entry-meta">
+      <span class="entry-kind">${escapeHTML(kindLabel(note.kind))} · ${escapeHTML(note.topic)}</span>
+      ${stamp ? `<time datetime="${escapeHTML(stamp)}">Updated ${escapeHTML(postDate(note))}</time>` : ''}
+      <span>${note.minutes} min read</span>
+    </div>
+    <h2>${escapeHTML(note.title)}</h2>
+    ${note.summary ? `<p>${escapeHTML(note.summary)}</p>` : ''}
+    ${otherTags.length ? `<div class="tags">${tags({ tags: otherTags })}</div>` : ''}
+  </a>`;
 }
 
-function buildToc(container) {
-  const toc = $('toc-links');
-  toc.replaceChildren();
-  activeHeadings = [...container.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h => h.id);
-  for (const heading of activeHeadings) {
-    const a = document.createElement('a');
-    a.href = '#' + encodeURIComponent(heading.id);
-    a.textContent = heading.textContent;
-    a.className = 'toc-level-' + heading.tagName.slice(1);
-    a.dataset.target = heading.id;
-    toc.append(a);
-  }
-  updateActiveToc();
-}
-
-addEventListener('scroll', () => {
-  if (activeHeadings.length && !tocQueued) {
-    tocQueued = true;
-    requestAnimationFrame(updateActiveToc);
-  }
-}, { passive: true });
-
-function overview({ push = false } = {}) {
-  selected = null;
-  reset();
+function overview() {
+  collection.reset();
   document.title = 'Blog · HSTK';
-  document.body.classList.add('reading-overview');
-  if (push) {
-    const u = new URL(location.href);
-    u.searchParams.delete('note');
-    if (category !== 'all') u.searchParams.set('view', category === 'concept' ? 'concepts' : category);
-    else u.searchParams.delete('view');
-    if (activeTag) u.searchParams.set('tag', activeTag);
-    else u.searchParams.delete('tag');
-    u.hash = '';
-    history.pushState({}, '', u);
-  }
-  updateList();
-  $('toc-links').replaceChildren();
   const matches = candidates();
   const filtered = category !== 'all' || activeTag;
-  $('detail').innerHTML = `${collectionHeader({ title: 'Blog', eyebrow: 'THE JOURNAL', description: 'Ideas, experiments, and notes along the way.' })}<div class="collection-heading"><h2>${escapeHTML(activeTag || kindLabel(category))}</h2><span>${matches.length} ${matches.length === 1 ? 'post' : 'posts'}</span></div><div class="note-cards">${matches.map(note => `<a class="note-card" data-id="${escapeHTML(note.id)}" href="blog.html?note=${encodeURIComponent(note.id)}"><div class="blog-entry-meta"><span class="entry-kind">${escapeHTML(kindLabel(note.kind))} · ${escapeHTML(note.topic)}</span>${postDate(note) ? `<time datetime="${escapeHTML(note.updated_at || note.published_at || note.date || note.started_at)}">Updated ${escapeHTML(postDate(note))}</time>` : ''}</div><h3><span>${escapeHTML(note.title)}</span><span class="card-arrow" aria-hidden="true">→</span></h3>${note.summary ? '<p>' + escapeHTML(note.summary) + '</p>' : ''}<div class="blog-entry-foot"><div class="tags">${tags({ ...note, tags: note.tags.filter(t => t.toLowerCase() !== note.topic.toLowerCase()) })}</div><span>${note.minutes} min read</span></div></a>`).join('')}</div>${matches.length ? '' : `<div class="blog-empty"><h3>${filtered ? 'No matching posts' : 'New stories are on the way'}</h3><p>${filtered ? 'Try another keyword or choose All posts and All tags.' : 'Future articles will appear here.'}</p></div>`}`;
+  const count = `${matches.length} ${matches.length === 1 ? 'post' : 'posts'}`;
+  $('detail').innerHTML = collectionHeader({
+    title: 'Blog', eyebrow: 'THE JOURNAL',
+    description: 'Articles and notes on computer vision, image fusion and software.',
+    count,
+  }) + `<div class="note-cards">${matches.map(noteCard).join('')}</div>`;
+  if (!matches.length) {
+    $('detail').insertAdjacentHTML('beforeend', filtered
+      ? '<p class="empty">No matching posts. <a href="blog.html">Clear filters</a></p>'
+      : '<p class="empty">New posts are on the way.</p>');
+  }
   scramble($('detail').querySelector('.eyebrow'), 700);
 }
 
 function route() {
-  const u = new URL(location.href), id = u.searchParams.get('note');
-  activeTag = u.searchParams.get('tag') || '';
-  if (!id) {
-    const view = u.searchParams.get('view');
-    category = view === 'concepts' ? 'concept' : Object.hasOwn(labels, view) ? view : 'all';
-    overview();
-    return;
-  }
+  revision++;
+  clearMath($('detail'));
+  const params = new URL(location.href).searchParams;
+  const id = params.get('note'), view = params.get('view');
+  category = view === 'concepts' ? 'concept' : Object.hasOwn(labels, view) ? view : 'all';
+  activeTag = params.get('tag') || '';
   const note = notes.find(n => n.id === id);
-  if (!note) {
-    category = 'all';
-    overview();
-    const p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = 'This post was not found. Choose one from the collection.';
-    $('detail').prepend(p);
-    return;
-  }
-  select(note, { push: false, anchor: decodeURIComponent(u.hash.slice(1)) });
-}
-
-function noteFromLink(a) {
-  const u = new URL(a.href, location.href);
-  if (u.origin !== location.origin || u.pathname !== location.pathname) return null;
-  if (!u.searchParams.has('note')) return u.search === '' || u.searchParams.has('view') ? { overview: u } : null;
-  const note = notes.find(n => n.id === u.searchParams.get('note'));
-  return note ? { note, anchor: decodeURIComponent(u.hash.slice(1)) } : null;
-}
-
-$('detail').addEventListener('click', e => {
-  const a = e.target.closest('a');
-  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || a.target) return;
-  const hit = noteFromLink(a);
-  if (!hit) return;
-  e.preventDefault();
-  if (hit.note) select(hit.note, { anchor: hit.anchor, scroll: true });
-  else { history.pushState({}, '', hit.overview); route(); window.scrollTo({ top: 0 }); }
-});
-
-function prefetch(e) {
-  const el = e.target.closest?.('[data-id]');
-  const note = el && notes.find(n => n.id === el.dataset.id);
-  if (note) {
-    loadNote(note).catch(() => {});
-    if (note.has_math) prefetchMath();
+  if (note && !candidates().includes(note)) { category = 'all'; activeTag = ''; }
+  renderCollectionFilters({
+    items: notes, category, tag: activeTag, labels,
+    onChange: (kind, tag) => collection.navigate(blogURL(null, kind, tag)),
+  });
+  if (note) return show(note);
+  overview();
+  if (id) {
+    const error = document.createElement('p');
+    error.className = 'empty';
+    error.textContent = 'This post was not found. Choose one from the collection.';
+    $('detail').prepend(error);
   }
 }
-document.addEventListener('pointerover', prefetch);
-document.addEventListener('focusin', prefetch);
 
-// Reading progress bar along the top edge.
-(() => {
-  const bar = document.querySelector('.scan-progress');
-  let queued = false;
-  function update() {
-    queued = false;
-    const article = selected && $('detail').querySelector('.markdown-body');
-    if (!article) { bar.style.transform = 'scaleX(0)'; return; }
-    const r = article.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight * 0.35 - r.top) / Math.max(1, r.height - innerHeight * 0.4)));
-    bar.style.transform = `scaleX(${p.toFixed(4)})`;
-  }
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-  new MutationObserver(update).observe($('detail'), { childList: true, subtree: true });
-})();
-
-addEventListener('popstate', route);
-addEventListener('hashchange', () => jump(decodeURIComponent(location.hash.slice(1))));
-
-try { notes = await loadManifest(); }
-catch { $('detail').innerHTML = '<p class="empty">The blog index could not be loaded. Refresh to try again.</p>'; }
-route();
-idle(() => { if (notes.some(n => n.has_math)) prefetchMath(); });
+try {
+  notes = await loadManifest();
+} catch {
+  $('detail').innerHTML = '<p class="empty">The blog index could not be loaded. <a href="blog.html">Try again</a></p>';
+  $('main-content').classList.add('load-error');
+}
+if (notes) collection.start(route);

@@ -1,7 +1,7 @@
 // Reading data: a small manifest up front, note bodies and full-text search on demand.
 const BASE = new URL('../../data/reading/', import.meta.url);
 const bodies = new Map();
-let manifest = null, search = null;
+let manifest = null, search = null, projects = null;
 
 function json(url, init) {
   return fetch(url, init).then(r => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); });
@@ -10,6 +10,12 @@ function json(url, init) {
 export function loadManifest() {
   manifest ??= json(new URL('manifest.json', BASE), { cache: 'no-cache' }).catch(e => { manifest = null; throw e; });
   return manifest;
+}
+// Both the project list and the search dialog use the same fresh snapshot.
+export function loadProjects() {
+  projects ??= json(new URL('../projects.json', BASE), { cache: 'no-cache' })
+    .catch(error => { projects = null; throw error; });
+  return projects;
 }
 // Note bodies are content-versioned, so the normal HTTP cache is always safe to use.
 export function loadNote(note) {
