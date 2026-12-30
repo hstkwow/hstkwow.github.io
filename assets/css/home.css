@@ -161,25 +161,6 @@
 .globe-ready canvas { opacity: 1; }
 .globe-ready .globe-stage > svg { opacity: 0; pointer-events: none; }
 
-/* Section index and the aligned left margin of the three sections. */
-.section-index {
-  display: flex;
-  align-items: center;
-  gap: clamp(24px, 3vw, 48px);
-  border-block: 1px solid var(--line-soft);
-  padding-block: 8px;
-}
-.index-label { margin-right: auto; color: var(--muted); }
-.section-index a {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 40px;
-  font-size: 13.5px;
-  text-decoration: none;
-}
-.section-index a span { font: 11px/1 var(--font-mono); color: var(--accent); }
-
 .home-section {
   display: grid;
   grid-template-columns: minmax(160px, .25fr) minmax(0, 1fr);
@@ -417,9 +398,6 @@
   .contact-link svg { width: 16px; height: 16px; }
   .globe-stage { height: clamp(226px, 62vw, 294px); }
   .globe-stage::before { inset: 0; }
-  .section-index { justify-content: space-between; gap: 6px; padding: 4px 0; }
-  .section-index a { font-size: 13px; gap: 6px; }
-  .index-label { display: none; }
   .home-section { grid-template-columns: 1fr; gap: 24px; padding: 28px 0; }
   .section-heading { flex-direction: row; justify-content: space-between; align-items: flex-end; }
   .home h2::before { display: inline-block; vertical-align: .25em; margin: 0 10px 0 0; }
@@ -442,5 +420,4 @@
 @media (max-width: 360px) {
   .home-links { font-size: 12px; }
   .contact-link { gap: 4px; }
-  .section-index a { font-size: 12px; }
 }
