@@ -13,9 +13,12 @@ export function mountCollection({ label, tocId }) {
     <div class="reading-content">
       <div class="document-tools" hidden>
         <a class="back-library"></a>
-        <details class="compact-toc">
-          <summary>Contents</summary>
-        </details>
+        <div class="document-actions">
+          <button class="copy-link" type="button" aria-label="Copy link to this page">Copy link</button>
+          <details class="compact-toc">
+            <summary>Contents</summary>
+          </details>
+        </div>
       </div>
       <div id="detail" aria-live="polite"></div>
     </div>
@@ -28,6 +31,7 @@ export function mountCollection({ label, tocId }) {
   const tools = host.querySelector('.document-tools');
   const back = tools.querySelector('a');
   const drawer = tools.querySelector('details');
+  const copy = tools.querySelector('.copy-link');
   const side = host.querySelector('.toc');
   const scroller = side.querySelector('.sticky');
   const toc = $(tocId);
@@ -88,6 +92,30 @@ export function mountCollection({ label, tocId }) {
       drawer.open = false;
       drawer.querySelector('summary').focus();
     }
+  });
+  let copyTimer;
+  copy.addEventListener('click', async () => {
+    const value = location.href;
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
+      else throw new Error('Clipboard API unavailable');
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = value;
+      area.setAttribute('readonly', '');
+      area.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      document.body.append(area);
+      area.select();
+      try { document.execCommand('copy'); } catch {}
+      area.remove();
+    }
+    copy.textContent = 'Copied';
+    copy.setAttribute('aria-label', 'Page link copied');
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      copy.textContent = 'Copy link';
+      copy.setAttribute('aria-label', 'Copy link to this page');
+    }, 1700);
   });
   toc.addEventListener('click', event => {
     const link = event.target.closest('a');

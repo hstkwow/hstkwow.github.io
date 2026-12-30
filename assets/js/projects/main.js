@@ -3,7 +3,7 @@ import '../core/site.js?v=fb28fff064';
 import { $, escapeHTML as esc } from '../core/dom.js?v=d253863f81';
 import { loadProjects } from '../core/data.js?v=684d499f1f';
 import { scramble } from '../core/fx.js?v=60a4176a41';
-import { mountCollection, collectionHeader, renderCollectionNav, revealFragment } from '../core/collection.js?v=e92bed2a1f';
+import { mountCollection, collectionHeader, renderCollectionNav, revealFragment } from '../core/collection.js?v=4f45c99a82';
 
 const collection = mountCollection({ label: 'Projects', tocId: 'project-toc' });
 const detail = $('detail');

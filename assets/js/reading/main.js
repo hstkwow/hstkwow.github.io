@@ -5,7 +5,7 @@ import { loadManifest, loadNote } from '../core/data.js?v=684d499f1f';
 import { typeset, clearMath } from './math.js?v=436fb72366';
 import { openImage } from './lightbox.js?v=bb6309a0d7';
 import { scramble } from '../core/fx.js?v=60a4176a41';
-import { mountCollection, collectionHeader, renderCollectionFilters, revealFragment } from '../core/collection.js?v=e92bed2a1f';
+import { mountCollection, collectionHeader, renderCollectionFilters, revealFragment } from '../core/collection.js?v=4f45c99a82';
 
 const collection = mountCollection({ label: 'Blog', tocId: 'toc-links' });
 

@@ -190,7 +190,32 @@ body:is([data-page="Projects"], [data-page="Blog"]) main {
 }
 
 /* Desktop sidebar and compact contents use the same anchor list. */
-.document-tools { position: relative; margin-bottom: 18px; }
+.document-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  position: relative;
+  margin-bottom: 18px;
+}
+.document-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+.copy-link {
+  border: 0;
+  padding: 6px 0;
+  color: var(--muted);
+  font-size: 12px;
+  background: transparent;
+}
+.copy-link:hover,
+.copy-link:focus-visible {
+  color: var(--accent);
+  background: transparent;
+}
 .back-library {
   text-decoration: none;
   display: inline-flex;
@@ -216,9 +241,7 @@ body:is([data-page="Projects"], [data-page="Blog"]) main {
   border-left-color: var(--accent);
 }
 .compact-toc summary {
-  position: absolute;
-  right: 0;
-  top: 0;
+  position: static;
   display: flex;
   align-items: center;
   gap: 10px;
