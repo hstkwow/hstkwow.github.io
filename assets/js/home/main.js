@@ -1,6 +1,6 @@
 // Home previews are rendered at build time; set up the globe, subtle motion, and email copy.
 import '../core/site.js?v=fb28fff064';
-import { initGlobe } from './globe.js?v=acbfda91a1';
+import { initGlobe } from './globe.js?v=98c3500eac';
 import { scramble, onEnter } from '../core/fx.js?v=60a4176a41';
 
 const globe = document.getElementById('globe');

@@ -161,55 +161,6 @@
 .globe-ready canvas { opacity: 1; }
 .globe-ready .globe-stage > svg { opacity: 0; pointer-events: none; }
 
-.caption {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  color: var(--muted);
-  font-size: 12px;
-  min-height: 38px;
-}
-
-.caption[hidden] { visibility: hidden; }
-.caption svg {
-  display: block;
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.drag-hint { display: inline-flex; align-items: center; gap: 6px; }
-.caption [data-readout] {
-  padding-left: 16px;
-  min-width: calc(17ch + 16px);
-  text-align: center;
-  font: 11px/1.4 var(--font-mono);
-  border-left: 1px solid var(--line-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-.globe-toggle {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--line-soft);
-  border-radius: 50%;
-}
-
-.globe-toggle::before { content: ""; position: absolute; inset: -6px; }
-.globe-toggle:hover { color: var(--ink); }
-.globe-toggle .pause-icon { stroke-width: 2.5; }
-.globe-toggle.paused .pause-icon,
-.globe-toggle:not(.paused) .play-icon { display: none; }
-
 /* Section index and the aligned left margin of the three sections. */
 .section-index {
   display: flex;
@@ -466,8 +417,6 @@
   .contact-link svg { width: 16px; height: 16px; }
   .globe-stage { height: clamp(226px, 62vw, 294px); }
   .globe-stage::before { inset: 0; }
-  .caption { gap: 12px; }
-  .caption [data-readout] { padding-left: 12px; font-size: 10px; }
   .section-index { justify-content: space-between; gap: 6px; padding: 4px 0; }
   .section-index a { font-size: 13px; gap: 6px; }
   .index-label { display: none; }
@@ -493,6 +442,5 @@
 @media (max-width: 360px) {
   .home-links { font-size: 12px; }
   .contact-link { gap: 4px; }
-  .caption [data-readout] { display: none; }
   .section-index a { font-size: 12px; }
 }

@@ -7,11 +7,13 @@ import { POINTS, LAND } from '../../data/land.js?v=aedec74a2e';
 import { reducedMotion } from '../core/dom.js?v=d253863f81';
 
 const RAD = Math.PI / 180;
-const ORBIT_SECONDS = 18;          // one revolution of the satellite
-const EARTH_SECONDS = 120;         // one turn of the Earth (accelerated)
+// The animation is accelerated, but keeps the physical ratio of a ~98-minute
+// LEO orbit to one sidereal day (~14.7 orbits per Earth rotation).
+const ORBIT_SECONDS = 12;
+const EARTH_SECONDS = 176;
 const INCLINATION = 98 * RAD;      // sun-synchronous
 const NODE = 240 * RAD;            // right ascension of the ascending node
-const ALTITUDE = 1.2;              // orbit radius in Earth radii, exaggerated for legibility
+const ALTITUDE = 1.09;             // about 600 km above Earth, expressed in Earth radii
 const HOME = { lat: 39.07, lon: 117.10, name: 'TIANJIN' };
 const DEFAULT_YAW = -HOME.lon * RAD + 0.35;
 const DEFAULT_PITCH = 0.42;
@@ -41,16 +43,12 @@ function colour(name) {
   return value.match(/[\d.]+/g).slice(0, 3).join(',');
 }
 
-const fmt = (v, pos, neg) => `${Math.abs(v).toFixed(2)}°${v >= 0 ? pos : neg}`;
-
 export function initGlobe(figure) {
   const canvas = figure.querySelector('canvas');
   const ctx = canvas.getContext('2d');
-  const readout = figure.querySelector('[data-readout]');
   if (!ctx) return false;
 
   const land = landPoints();
-  const toggle = figure.querySelector('.globe-toggle');
   const buckets = Array.from({ length: DOT_BUCKETS }, () => []);
   const state = {
     w: 0, h: 0, dpr: 1,
@@ -58,7 +56,7 @@ export function initGlobe(figure) {
     drag: null, hover: null,
     t: 4.2, paused: reducedMotion(), last: 0,
     inView: true, visible: !document.hidden,
-    frame: 0, running: false,
+    running: false,
     ink: '', accent: '', paper: '',
     inkRGB: [0, 0, 0], paperRGB: [255, 255, 255],
     dotStyles: [],
@@ -274,21 +272,6 @@ export function initGlobe(figure) {
     const R = radius(), view = { cx: w / 2, cy: h / 2, R, x: 0, y: 0, z: 0 };
     const theta = thetaAt(state.t);
 
-    // Angular ticks sit outside the limb, in the same frame as the orbit.
-    ctx.save();
-    ctx.translate(view.cx, view.cy);
-    ctx.strokeStyle = `rgba(${ink},.32)`;
-    ctx.lineWidth = .85;
-    ctx.beginPath();
-    for (let n = 0; n < 72; n++) {
-      const outer = R * 1.29;
-      ctx.moveTo(0, -outer);
-      ctx.lineTo(0, -outer + (n % 6 === 0 ? 7 : 2.5));
-      ctx.rotate(Math.PI / 36);
-    }
-    ctx.stroke();
-    ctx.restore();
-
     // Disc and limb.
     const halo = ctx.createRadialGradient(view.cx, view.cy, R, view.cx, view.cy, R * 1.16);
     halo.addColorStop(0, `rgba(${accent},.11)`);
@@ -457,16 +440,6 @@ export function initGlobe(figure) {
       ctx.stroke();
     }
 
-    // Live telemetry readout.
-    if (readout && (state.paused || state.frame++ % 6 === 0)) {
-      const wrap = v => ((v / RAD % 360 + 540) % 360) - 180;
-      let text = `${fmt(sat.lat / RAD, 'N', 'S')} ${fmt(wrap(satLon), 'E', 'W')}`;
-      if (state.hover?.lat != null) text = `${fmt(state.hover.lat, 'N', 'S')} ${fmt(state.hover.lon, 'E', 'W')}`;
-      if (readout.textContent !== text) {
-        readout.textContent = text;
-        readout.title = state.hover?.lat != null ? 'Cursor position' : 'Simulated satellite ground position';
-      }
-    }
   }
 
   function unproject(x, y) {
@@ -507,18 +480,10 @@ export function initGlobe(figure) {
     requestAnimationFrame(tick);
   }
 
-  function setPaused(paused) {
-    state.paused = paused;
-    state.last = state.spin = 0;
-    toggle.classList.toggle('paused', paused);
-    toggle.title = paused ? 'Play animation' : 'Pause animation';
-    toggle.setAttribute('aria-label', toggle.title);
-    request();
-  }
-
-  toggle.addEventListener('click', () => setPaused(!state.paused));
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => {
-    if (e.matches) setPaused(true);
+    state.paused = e.matches;
+    state.last = state.spin = 0;
+    request();
   });
 
   const local = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -566,8 +531,6 @@ export function initGlobe(figure) {
   document.addEventListener('visibilitychange', syncVisibility);
 
   canvas.hidden = false;
-  figure.querySelector('.caption').hidden = false;
-  setPaused(state.paused);
   resize();
   requestAnimationFrame(() => {
     figure.classList.add('globe-ready');
