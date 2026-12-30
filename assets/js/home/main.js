@@ -10,34 +10,81 @@ scramble(document.querySelector('.section-kicker > span:first-child'), 650);
 onEnter([...document.querySelectorAll('.home-section:not([hidden])')]);
 
 // A small easter egg keeps the awards timeline out of the first impression.
-// Two clicks on the accent dot reveal it with a restrained expansion effect.
+// Two clicks inflate the dot, then release a one-shot burst that reveals it.
 const nameDot = document.querySelector('.name-dot');
 const honors = document.getElementById('honors-awards');
-if (nameDot && honors) {
-  const setHonorsVisibility = show => {
-    honors.hidden = !show;
-    // Revealing the section should keep its timeline collapsed. The native
-    // details control remains available when the awards need to be read.
+const homeTitle = document.getElementById('home-title');
+if (nameDot && honors && homeTitle) {
+  let clickCount = 0;
+  let exploded = false;
+
+  const revealHonors = () => {
+    honors.hidden = false;
+    // Keep the timeline collapsed. The native details control opens it on demand.
     honors.open = false;
-    honors.classList.toggle('unlocked', show);
-    nameDot.classList.toggle('unlocked', show);
-    nameDot.setAttribute('aria-expanded', String(show));
-    nameDot.setAttribute('aria-label', show ? 'Hide honors and awards' : 'Reveal honors and awards');
+    honors.classList.add('unlocked');
+    nameDot.setAttribute('aria-expanded', 'true');
+    nameDot.setAttribute('aria-label', 'Honors and awards revealed');
+  };
+
+  const createBurst = () => {
+    const layer = document.createElement('span');
+    layer.className = 'name-burst';
+    layer.setAttribute('aria-hidden', 'true');
+    const titleRect = homeTitle.getBoundingClientRect();
+    const dotRect = nameDot.getBoundingClientRect();
+    const originX = dotRect.left - titleRect.left + dotRect.width / 2;
+    const originY = dotRect.top - titleRect.top + dotRect.height / 2;
+    const colors = ['var(--accent)', 'var(--ink)', '#f5c77a', '#f0a26f'];
+
+    for (let index = 0; index < 18; index += 1) {
+      const particle = document.createElement('i');
+      const angle = (Math.PI * 2 * index / 18) + (Math.random() - .5) * .28;
+      const distance = 28 + Math.random() * 82;
+      particle.className = 'name-burst-particle';
+      particle.style.left = `${originX}px`;
+      particle.style.top = `${originY}px`;
+      particle.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+      particle.style.setProperty('--dy', `${Math.sin(angle) * distance - 18}px`);
+      particle.style.setProperty('--gravity', `${26 + Math.random() * 44}px`);
+      particle.style.setProperty('--spin', `${-180 + Math.random() * 360}deg`);
+      particle.style.setProperty('--particle-size', `${2 + Math.random() * 4}px`);
+      particle.style.setProperty('--particle-color', colors[index % colors.length]);
+      particle.style.setProperty('--particle-delay', `${Math.random() * 60}ms`);
+      layer.appendChild(particle);
+    }
+    homeTitle.appendChild(layer);
+    // The layer itself has no animation, so clean it up after its particles land.
+    window.setTimeout(() => layer.remove(), 1100);
+  };
+
+  const explode = () => {
+    if (exploded) return;
+    exploded = true;
+    nameDot.classList.add('dot-explode');
+    nameDot.disabled = true;
+    nameDot.setAttribute('aria-hidden', 'true');
+    homeTitle.classList.add('name-bursting');
+    createBurst();
+    revealHonors();
+    window.setTimeout(() => { nameDot.hidden = true; }, 620);
   };
 
   nameDot.addEventListener('click', () => {
+    if (exploded) return;
+    clickCount += 1;
     const stretchX = (0.72 + Math.random() * 0.68).toFixed(2);
     const stretchY = (0.78 + Math.random() * 0.58).toFixed(2);
     const rotation = (-13 + Math.random() * 26).toFixed(1);
+    const growth = (1 + clickCount * .24).toFixed(2);
+    nameDot.style.setProperty('--dot-growth', growth);
     nameDot.style.setProperty('--dot-stretch-x', stretchX);
     nameDot.style.setProperty('--dot-stretch-y', stretchY);
     nameDot.style.setProperty('--dot-rotation', `${rotation}deg`);
+    nameDot.setAttribute('aria-label', clickCount === 1 ? 'One more click to reveal honors and awards' : 'Releasing honors and awards');
     nameDot.classList.remove('balloon-pop');
     requestAnimationFrame(() => nameDot.classList.add('balloon-pop'));
-  });
-  nameDot.addEventListener('dblclick', event => {
-    event.preventDefault();
-    setHonorsVisibility(honors.hidden);
+    if (clickCount >= 2) window.setTimeout(explode, 360);
   });
 }
 

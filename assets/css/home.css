@@ -43,6 +43,7 @@
 }
 
 .home h1 {
+  position: relative;
   margin: 0 0 10px;
   font-size: clamp(64px, 6.5vw, 94px);
   line-height: 1.05;
@@ -76,7 +77,7 @@
   outline-offset: 5px;
 }
 .name-dot.balloon-pop { animation: balloon-pop .62s cubic-bezier(.22, 1, .36, 1); }
-.name-dot.unlocked { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent); }
+.name-dot.dot-explode { animation: dot-explode .62s cubic-bezier(.22, 1, .36, 1) forwards; }
 
 @keyframes balloon-pop {
   0% {
@@ -84,15 +85,55 @@
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
   }
   28% {
-    transform: scale(var(--dot-stretch-x), var(--dot-stretch-y)) rotate(var(--dot-rotation));
+    transform: scale(calc(var(--dot-stretch-x) * var(--dot-growth)), calc(var(--dot-stretch-y) * var(--dot-growth))) rotate(var(--dot-rotation));
     box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 16%, transparent);
   }
-  58% { transform: scale(.82, 1.24) rotate(calc(var(--dot-rotation) * -0.45)); }
-  78% { transform: scale(1.12, .9) rotate(calc(var(--dot-rotation) * 0.2)); }
+  58% { transform: scale(calc(.82 * var(--dot-growth)), calc(1.24 * var(--dot-growth))) rotate(calc(var(--dot-rotation) * -0.45)); }
+  78% { transform: scale(calc(1.12 * var(--dot-growth)), calc(.9 * var(--dot-growth))) rotate(calc(var(--dot-rotation) * 0.2)); }
   100% {
     transform: scale(1) rotate(0deg);
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
   }
+}
+
+@keyframes dot-explode {
+  0% { opacity: 1; transform: scale(var(--dot-growth)); }
+  32% { opacity: 1; transform: scale(1.85, .7); box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 20%, transparent); }
+  62% { opacity: .72; transform: scale(2.45, .3); }
+  100% { opacity: 0; transform: scale(.1); box-shadow: 0 0 0 24px transparent; }
+}
+
+.name-burst {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.name-burst-particle {
+  position: absolute;
+  display: block;
+  width: var(--particle-size);
+  height: var(--particle-size);
+  border-radius: 50%;
+  background: var(--particle-color);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--particle-color) 48%, transparent);
+  animation: particle-flight .82s cubic-bezier(.16, .7, .28, 1) var(--particle-delay) both;
+}
+
+@keyframes particle-flight {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.18) rotate(0deg); }
+  14% { opacity: 1; transform: translate3d(calc(var(--dx) * .12), calc(var(--dy) * .12), 0) scale(1) rotate(18deg); }
+  100% { opacity: 0; transform: translate3d(var(--dx), calc(var(--dy) + var(--gravity)), 0) scale(.12) rotate(var(--spin)); }
+}
+
+.home h1.name-bursting { color: var(--accent); animation: title-color-wash .9s ease-out both; }
+
+@keyframes title-color-wash {
+  0% { color: var(--ink); text-shadow: none; }
+  35% { color: var(--accent); text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 36%, transparent); }
+  100% { color: var(--accent); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 15%, transparent); }
 }
 
 .home-role {
