@@ -75,12 +75,24 @@
   outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
-.name-dot.pulse { animation: dot-pulse .5s cubic-bezier(.22, 1, .36, 1); }
+.name-dot.balloon-pop { animation: balloon-pop .62s cubic-bezier(.22, 1, .36, 1); }
 .name-dot.unlocked { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent); }
 
-@keyframes dot-pulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent); }
-  45% { transform: scale(1.32); box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 18%, transparent); }
+@keyframes balloon-pop {
+  0% {
+    transform: scale(1) rotate(0deg);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  28% {
+    transform: scale(var(--dot-stretch-x), var(--dot-stretch-y)) rotate(var(--dot-rotation));
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  58% { transform: scale(.82, 1.24) rotate(calc(var(--dot-rotation) * -0.45)); }
+  78% { transform: scale(1.12, .9) rotate(calc(var(--dot-rotation) * 0.2)); }
+  100% {
+    transform: scale(1) rotate(0deg);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+  }
 }
 
 .home-role {

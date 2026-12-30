@@ -14,22 +14,28 @@ onEnter([...document.querySelectorAll('.home-section:not([hidden])')]);
 const nameDot = document.querySelector('.name-dot');
 const honors = document.getElementById('honors-awards');
 if (nameDot && honors) {
-  let revealed = false;
+  const setHonorsVisibility = show => {
+    honors.hidden = !show;
+    honors.open = show;
+    honors.classList.toggle('unlocked', show);
+    nameDot.classList.toggle('unlocked', show);
+    nameDot.setAttribute('aria-expanded', String(show));
+    nameDot.setAttribute('aria-label', show ? 'Hide honors and awards' : 'Reveal honors and awards');
+  };
+
   nameDot.addEventListener('click', () => {
-    if (revealed) return;
-    nameDot.classList.remove('pulse');
-    requestAnimationFrame(() => nameDot.classList.add('pulse'));
+    const stretchX = (0.72 + Math.random() * 0.68).toFixed(2);
+    const stretchY = (0.78 + Math.random() * 0.58).toFixed(2);
+    const rotation = (-13 + Math.random() * 26).toFixed(1);
+    nameDot.style.setProperty('--dot-stretch-x', stretchX);
+    nameDot.style.setProperty('--dot-stretch-y', stretchY);
+    nameDot.style.setProperty('--dot-rotation', `${rotation}deg`);
+    nameDot.classList.remove('balloon-pop');
+    requestAnimationFrame(() => nameDot.classList.add('balloon-pop'));
   });
   nameDot.addEventListener('dblclick', event => {
     event.preventDefault();
-    if (revealed) return;
-    revealed = true;
-    honors.hidden = false;
-    honors.open = true;
-    honors.classList.add('unlocked');
-    nameDot.classList.add('unlocked');
-    nameDot.setAttribute('aria-expanded', 'true');
-    nameDot.setAttribute('aria-label', 'Honors and awards shown');
+    setHonorsVisibility(honors.hidden);
   });
 }
 
