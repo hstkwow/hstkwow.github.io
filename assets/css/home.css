@@ -50,7 +50,38 @@
   font-weight: 650;
 }
 
-.home h1 span { color: var(--accent); }
+.name-dot {
+  appearance: none;
+  display: inline-block;
+  font-size: inherit;
+  line-height: 0;
+  width: .16em;
+  height: .16em;
+  min-width: 0;
+  margin: 0 0 .08em .08em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: transparent;
+  vertical-align: baseline;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+
+.name-dot:hover { transform: scale(1.18); }
+.name-dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+.name-dot.pulse { animation: dot-pulse .5s cubic-bezier(.22, 1, .36, 1); }
+.name-dot.unlocked { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent); }
+
+@keyframes dot-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent); }
+  45% { transform: scale(1.32); box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 18%, transparent); }
+}
 
 .home-role {
   font-size: clamp(15px, 1.2vw, 17px);
@@ -315,6 +346,14 @@
   margin-top: 22px;
   padding-top: 18px;
   border-top: 1px solid var(--line-soft);
+}
+
+.honors-toggle[hidden] { display: none; }
+.honors-toggle.unlocked { animation: honors-reveal .55s cubic-bezier(.22, 1, .36, 1) both; }
+
+@keyframes honors-reveal {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .honors-toggle summary {
