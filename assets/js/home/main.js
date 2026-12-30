@@ -16,7 +16,9 @@ const honors = document.getElementById('honors-awards');
 if (nameDot && honors) {
   const setHonorsVisibility = show => {
     honors.hidden = !show;
-    honors.open = show;
+    // Revealing the section should keep its timeline collapsed. The native
+    // details control remains available when the awards need to be read.
+    honors.open = false;
     honors.classList.toggle('unlocked', show);
     nameDot.classList.toggle('unlocked', show);
     nameDot.setAttribute('aria-expanded', String(show));
