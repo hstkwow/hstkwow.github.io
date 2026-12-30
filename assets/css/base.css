@@ -633,6 +633,12 @@ footer a {
   text-decoration: none;
 }
 
+.footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
 /* Cross-page view transitions */
 @view-transition {
   navigation: auto;
