@@ -15,7 +15,8 @@ const nameDot = document.querySelector('.name-dot');
 const honors = document.getElementById('honors-awards');
 const homeTitle = document.getElementById('home-title');
 const nameWord = homeTitle?.querySelector('.name-word');
-if (nameDot && honors && homeTitle && nameWord) {
+const inkCanvas = homeTitle?.querySelector('.ink-canvas');
+if (nameDot && honors && homeTitle && nameWord && inkCanvas) {
   let clickCount = 0;
   let exploded = false;
   let springFrame = 0;
@@ -31,65 +32,112 @@ if (nameDot && honors && homeTitle && nameWord) {
     nameDot.setAttribute('aria-label', 'Honors and awards revealed');
   };
 
-  const createBurst = () => {
-    const layer = document.createElement('span');
-    layer.className = 'name-burst';
-    layer.setAttribute('aria-hidden', 'true');
+  const runInkBurst = () => {
+    const context = inkCanvas.getContext('2d');
+    if (!context) return;
     const titleRect = homeTitle.getBoundingClientRect();
     const dotRect = nameDot.getBoundingClientRect();
     const originX = dotRect.left - titleRect.left + dotRect.width / 2;
     const originY = dotRect.top - titleRect.top + dotRect.height / 2;
-    const colors = ['var(--accent)', 'var(--ink)', '#f5c77a', '#f0a26f'];
-    const particles = [];
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, Math.ceil(titleRect.width));
+    const height = Math.max(1, Math.ceil(titleRect.height));
+    inkCanvas.width = Math.ceil(width * dpr);
+    inkCanvas.height = Math.ceil(height * dpr);
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    inkCanvas.hidden = false;
+    inkCanvas.style.opacity = '1';
 
-    for (let index = 0; index < 18; index += 1) {
-      const particle = document.createElement('i');
-      const angle = (Math.PI * 2 * index / 18) + (Math.random() - .5) * .28;
-      const speed = 2.2 + Math.random() * 3.2;
-      particle.className = 'name-burst-particle';
-      particle.style.left = `${originX}px`;
-      particle.style.top = `${originY}px`;
-      particle.style.setProperty('--particle-size', `${2 + Math.random() * 4}px`);
-      particle.style.setProperty('--particle-color', colors[index % colors.length]);
-      layer.appendChild(particle);
-      particles.push({
-        element: particle,
-        x: 0,
-        y: 0,
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    const parseColor = value => {
+      const match = value.match(/^#([\da-f]{6})$/i);
+      return match ? [parseInt(match[1].slice(0, 2), 16), parseInt(match[1].slice(2, 4), 16), parseInt(match[1].slice(4, 6), 16)] : [239, 124, 94];
+    };
+    const accentRgb = parseColor(accent);
+    const goldRgb = [245, 199, 122];
+    const shape = () => Array.from({ length: 16 }, () => .8 + Math.random() * .4);
+    const drops = [];
+    for (let index = 0; index < 20; index += 1) {
+      const angle = (Math.PI * 2 * index / 20) + (Math.random() - .5) * .32;
+      const speed = 48 + Math.random() * 110;
+      drops.push({
+        x: originX,
+        y: originY,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - (1 + Math.random() * 1.8),
-        gravity: .12 + Math.random() * .1,
-        drag: .975 + Math.random() * .012,
-        rotation: Math.random() * 360,
-        spin: -7 + Math.random() * 14,
+        vy: Math.sin(angle) * speed - (16 + Math.random() * 34),
+        gravity: 84 + Math.random() * 58,
+        drag: .94 + Math.random() * .035,
+        radius: 1.4 + Math.random() * 3.8,
+        growth: 2 + Math.random() * 6,
+        rotation: Math.random() * Math.PI,
+        spin: (-1.5 + Math.random() * 3),
         age: 0,
-        life: 620 + Math.random() * 420,
+        life: 680 + Math.random() * 720,
+        color: index % 4 === 0 ? goldRgb : accentRgb,
+        shape: shape(),
       });
     }
-    homeTitle.appendChild(layer);
-    let last = performance.now();
-    const animateParticles = now => {
-      const delta = Math.min(32, now - last) / 16.667;
-      last = now;
-      let active = 0;
-      particles.forEach(particle => {
-        particle.age += delta * 16.667;
-        const progress = particle.age / particle.life;
-        if (progress >= 1) return;
-        active += 1;
-        particle.vx *= particle.drag ** delta;
-        particle.vy = particle.vy * (particle.drag ** delta) + particle.gravity * delta;
-        particle.x += particle.vx * delta;
-        particle.y += particle.vy * delta;
-        particle.rotation += particle.spin * delta;
-        const fade = progress < .12 ? progress / .12 : 1 - ((progress - .12) / .88);
-        particle.element.style.opacity = Math.max(0, fade).toFixed(3);
-        particle.element.style.transform = `translate3d(${particle.x.toFixed(2)}px, ${particle.y.toFixed(2)}px, 0) rotate(${particle.rotation.toFixed(1)}deg) scale(${(1 - progress * .72).toFixed(3)})`;
+
+    const drawBlob = (x, y, radius, color, alpha, jitter, rotation = 0) => {
+      context.save();
+      context.translate(x, y);
+      context.rotate(rotation);
+      context.beginPath();
+      jitter.forEach((factor, index) => {
+        const angle = (Math.PI * 2 * index) / jitter.length;
+        const wobble = factor * radius * (1 + Math.sin(index * 2.7 + radius * .08) * .08);
+        const pointX = Math.cos(angle) * wobble;
+        const pointY = Math.sin(angle) * wobble;
+        if (index === 0) context.moveTo(pointX, pointY);
+        else context.lineTo(pointX, pointY);
       });
-      if (active) requestAnimationFrame(animateParticles);
-      else layer.remove();
+      context.closePath();
+      context.fillStyle = `rgba(${color.join(',')}, ${alpha})`;
+      context.fill();
+      context.restore();
     };
-    requestAnimationFrame(animateParticles);
+
+    let last = performance.now();
+    let elapsed = 0;
+    const animateInk = now => {
+      const frameTime = Number.isFinite(now) ? now : performance.now();
+      const delta = Math.max(0, Math.min(34, frameTime - last)) / 1000;
+      last = frameTime;
+      elapsed += delta * 1000;
+      context.clearRect(0, 0, width, height);
+      const spread = Math.min(1, elapsed / 920);
+      const stainRadius = 5 + Math.sqrt(spread) * 46;
+      const halo = context.createRadialGradient(originX, originY, 0, originX, originY, stainRadius * 1.8);
+      halo.addColorStop(0, `rgba(${accentRgb.join(',')}, ${.2 * (1 - spread * .35)})`);
+      halo.addColorStop(.55, `rgba(${accentRgb.join(',')}, ${.08 * (1 - spread)})`);
+      halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      context.fillStyle = halo;
+      context.beginPath();
+      context.arc(originX, originY, stainRadius * 1.8, 0, Math.PI * 2);
+      context.fill();
+      drawBlob(originX, originY, stainRadius, accentRgb, .18 * (1 - spread * .68), shape(), elapsed * .001);
+      let active = false;
+      drops.forEach(drop => {
+        drop.age += delta * 1000;
+        const progress = drop.age / drop.life;
+        if (progress >= 1) return;
+        active = true;
+        drop.vx *= drop.drag ** (delta * 60);
+        drop.vy = drop.vy * (drop.drag ** (delta * 60)) + drop.gravity * delta;
+        drop.x += drop.vx * delta;
+        drop.y += drop.vy * delta;
+        drop.rotation += drop.spin * delta;
+        const fade = progress < .08 ? progress / .08 : 1 - ((progress - .08) / .92);
+        drawBlob(drop.x, drop.y, drop.radius + drop.growth * progress, drop.color, Math.max(0, fade) * .72, drop.shape, drop.rotation);
+      });
+      if (active || elapsed < 980) requestAnimationFrame(animateInk);
+      else {
+        context.clearRect(0, 0, width, height);
+        inkCanvas.hidden = true;
+        inkCanvas.style.opacity = '0';
+      }
+    };
+    requestAnimationFrame(animateInk);
   };
 
   const explode = () => {
@@ -105,7 +153,7 @@ if (nameDot && honors && homeTitle && nameWord) {
     nameWord.style.setProperty('--splash-y', `${38 + Math.random() * 26}%`);
     nameWord.style.setProperty('--splash-x-two', `${48 + Math.random() * 35}%`);
     nameWord.style.setProperty('--splash-y-two', `${28 + Math.random() * 46}%`);
-    createBurst();
+    runInkBurst();
     revealHonors();
     window.setTimeout(() => { nameDot.hidden = true; }, 620);
   };

@@ -21,18 +21,10 @@
 <link rel="modulepreload" href="assets/js/core/data.js?v=684d499f1f">
 <link rel="modulepreload" href="assets/js/core/dom.js?v=d253863f81">
 <link rel="stylesheet" href="assets/css/base.css?v=5d0e25a0c3">
-<link rel="stylesheet" href="assets/css/home.css?v=fd0fee1edf">
+<link rel="stylesheet" href="assets/css/home.css?v=b758e9c3a3">
 </head>
 <body class="home" data-page="Home">
 <a class="skip-link" href="#main-content">Skip to content</a>
-<svg class="ink-defs" aria-hidden="true" focusable="false" width="0" height="0">
-  <defs>
-    <filter id="ink-edge" x="-24%" y="-36%" width="148%" height="172%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".035 .11" numOctaves="3" seed="17" result="inkNoise"/>
-      <feDisplacementMap in="SourceGraphic" in2="inkNoise" scale="11" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </defs>
-</svg>
 <main>
   <div class="masthead">
     <a class="brand" href="index.html" aria-label="HSTK, home">HSTK<i>.</i></a>
@@ -61,7 +53,7 @@
       <div class="hero-stage">
         <header>
           <p class="section-kicker"><span>01 / ABOUT</span></p>
-          <h1 id="home-title"><span class="name-word">Sun Tao</span><button class="name-dot" type="button" aria-label="Reveal honors and awards" aria-controls="honors-awards" aria-expanded="false"></button></h1>
+          <h1 id="home-title"><span class="name-word">Sun Tao</span><canvas class="ink-canvas" aria-hidden="true"></canvas><button class="name-dot" type="button" aria-label="Reveal honors and awards" aria-controls="honors-awards" aria-expanded="false"></button></h1>
           <p class="home-role">Graduate student at Tiangong University</p>
           <p class="intro">I study <strong>computer vision</strong> for remote sensing, with a focus on <strong>multimodal image fusion</strong> and <strong>pansharpening</strong>.</p>
           <p class="about-background">I also build IoT systems and write about algorithms and image processing.</p>
@@ -157,6 +149,6 @@
     <span>THE PERSONAL EDITION</span>
   </footer>
 </main>
-<script type="module" src="assets/js/home/main.js?v=a5c1e2cd20"></script>
+<script type="module" src="assets/js/home/main.js?v=3471f30133"></script>
 </body>
 </html>
