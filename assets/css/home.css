@@ -1,4 +1,12 @@
 /* The home page uses the same ink, paper and section markers as the archives. */
+.ink-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .home-content,
 .home footer {
   margin-inline: clamp(0px, 1.5vw, 24px);
@@ -148,6 +156,7 @@
   background-position: 0 0, 0 0, 0 0;
   -webkit-background-clip: text;
   background-clip: text;
+  filter: url('#ink-edge');
   animation: word-splash .9s cubic-bezier(.22, 1, .36, 1) both;
 }
 

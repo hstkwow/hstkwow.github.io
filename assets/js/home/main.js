@@ -18,6 +18,7 @@ const nameWord = homeTitle?.querySelector('.name-word');
 if (nameDot && honors && homeTitle && nameWord) {
   let clickCount = 0;
   let exploded = false;
+  let springFrame = 0;
 
   const revealHonors = () => {
     honors.hidden = false;
@@ -61,6 +62,8 @@ if (nameDot && honors && homeTitle && nameWord) {
 
   const explode = () => {
     if (exploded) return;
+    cancelAnimationFrame(springFrame);
+    nameDot.style.removeProperty('transform');
     exploded = true;
     nameDot.classList.add('dot-explode');
     nameDot.disabled = true;
@@ -76,6 +79,30 @@ if (nameDot && honors && homeTitle && nameWord) {
     window.setTimeout(() => { nameDot.hidden = true; }, 620);
   };
 
+  const springDot = (targetScale, stretchX, stretchY, rotation) => {
+    cancelAnimationFrame(springFrame);
+    let scale = 1;
+    let velocity = 0;
+    let angle = 0;
+    let angleVelocity = 0;
+    const tick = () => {
+      velocity += (targetScale - scale) * .18;
+      velocity *= .72;
+      scale += velocity;
+      angleVelocity += (rotation - angle) * .14;
+      angleVelocity *= .68;
+      angle += angleVelocity;
+      const wobble = 1 + Math.sin(scale * 9) * .035;
+      nameDot.style.transform = `scale(${(scale * stretchX * wobble).toFixed(3)}, ${(scale * stretchY / wobble).toFixed(3)}) rotate(${angle.toFixed(2)}deg)`;
+      if (Math.abs(targetScale - scale) < .006 && Math.abs(velocity) < .006 && Math.abs(rotation - angle) < .08) {
+        nameDot.style.transform = `scale(${targetScale * stretchX}, ${targetScale * stretchY}) rotate(0deg)`;
+        return;
+      }
+      springFrame = requestAnimationFrame(tick);
+    };
+    springFrame = requestAnimationFrame(tick);
+  };
+
   nameDot.addEventListener('click', () => {
     if (exploded) return;
     clickCount += 1;
@@ -88,8 +115,7 @@ if (nameDot && honors && homeTitle && nameWord) {
     nameDot.style.setProperty('--dot-stretch-y', stretchY);
     nameDot.style.setProperty('--dot-rotation', `${rotation}deg`);
     nameDot.setAttribute('aria-label', clickCount === 1 ? 'One more click to reveal honors and awards' : 'Releasing honors and awards');
-    nameDot.classList.remove('balloon-pop');
-    requestAnimationFrame(() => nameDot.classList.add('balloon-pop'));
+    springDot(Number(growth), Number(stretchX), Number(stretchY), Number(rotation));
     if (clickCount >= 2) window.setTimeout(explode, 360);
   });
 }

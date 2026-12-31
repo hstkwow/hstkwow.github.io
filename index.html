@@ -21,10 +21,18 @@
 <link rel="modulepreload" href="assets/js/core/data.js?v=684d499f1f">
 <link rel="modulepreload" href="assets/js/core/dom.js?v=d253863f81">
 <link rel="stylesheet" href="assets/css/base.css?v=5d0e25a0c3">
-<link rel="stylesheet" href="assets/css/home.css?v=c2ec1a045b">
+<link rel="stylesheet" href="assets/css/home.css?v=b629f895be">
 </head>
 <body class="home" data-page="Home">
 <a class="skip-link" href="#main-content">Skip to content</a>
+<svg class="ink-defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <filter id="ink-edge" x="-24%" y="-36%" width="148%" height="172%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".035 .11" numOctaves="3" seed="17" result="inkNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="inkNoise" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
 <main>
   <div class="masthead">
     <a class="brand" href="index.html" aria-label="HSTK, home">HSTK<i>.</i></a>
@@ -149,6 +157,6 @@
     <span>THE PERSONAL EDITION</span>
   </footer>
 </main>
-<script type="module" src="assets/js/home/main.js?v=fafeb9882a"></script>
+<script type="module" src="assets/js/home/main.js?v=13747cc3fa"></script>
 </body>
 </html>
