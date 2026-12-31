@@ -84,31 +84,13 @@
   outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
-.name-dot.balloon-pop { animation: balloon-pop .62s cubic-bezier(.22, 1, .36, 1); }
 .name-dot.dot-explode { animation: dot-explode .62s cubic-bezier(.22, 1, .36, 1) forwards; }
-
-@keyframes balloon-pop {
-  0% {
-    transform: scale(1) rotate(0deg);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
-  }
-  28% {
-    transform: scale(calc(var(--dot-stretch-x) * var(--dot-growth)), calc(var(--dot-stretch-y) * var(--dot-growth))) rotate(var(--dot-rotation));
-    box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 16%, transparent);
-  }
-  58% { transform: scale(calc(.82 * var(--dot-growth)), calc(1.24 * var(--dot-growth))) rotate(calc(var(--dot-rotation) * -0.45)); }
-  78% { transform: scale(calc(1.12 * var(--dot-growth)), calc(.9 * var(--dot-growth))) rotate(calc(var(--dot-rotation) * 0.2)); }
-  100% {
-    transform: scale(1) rotate(0deg);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
-  }
-}
 
 @keyframes dot-explode {
   0% { opacity: 1; transform: scale(var(--dot-growth)); }
-  32% { opacity: 1; transform: scale(1.85, .7); box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 20%, transparent); }
-  62% { opacity: .72; transform: scale(2.45, .3); }
-  100% { opacity: 0; transform: scale(.1); box-shadow: 0 0 0 24px transparent; }
+  28% { opacity: 1; transform: scale(1.55, 1.38) rotate(7deg); box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 20%, transparent); }
+  58% { opacity: .72; transform: scale(2.25, 2.05) rotate(-5deg); }
+  100% { opacity: 0; transform: scale(.08); box-shadow: 0 0 0 24px transparent; }
 }
 
 .name-burst {
@@ -127,19 +109,17 @@
   border-radius: 50%;
   background: var(--particle-color);
   box-shadow: 0 0 8px color-mix(in srgb, var(--particle-color) 48%, transparent);
-  animation: particle-flight .82s cubic-bezier(.16, .7, .28, 1) var(--particle-delay) both;
-}
-
-@keyframes particle-flight {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.18) rotate(0deg); }
-  14% { opacity: 1; transform: translate3d(calc(var(--dx) * .12), calc(var(--dy) * .12), 0) scale(1) rotate(18deg); }
-  100% { opacity: 0; transform: translate3d(var(--dx), calc(var(--dy) + var(--gravity)), 0) scale(.12) rotate(var(--spin)); }
+  will-change: transform, opacity;
 }
 
 .name-word {
   display: inline-block;
+  position: relative;
+  z-index: 1;
   color: var(--ink);
 }
+
+.name-dot { position: relative; z-index: 2; }
 
 .home h1.name-bursting {
   animation: title-color-wash .9s ease-out both;
@@ -156,25 +136,47 @@
   background-position: 0 0, 0 0, 0 0;
   -webkit-background-clip: text;
   background-clip: text;
-  filter: url('#ink-edge');
   animation: word-splash .9s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.home h1.name-bursting::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  z-index: 0;
+  width: clamp(90px, 12vw, 150px);
+  height: clamp(28px, 4vw, 46px);
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: .3;
+  background:
+    radial-gradient(ellipse at 8% 50%, color-mix(in srgb, var(--accent) 60%, transparent) 0 14%, transparent 62%),
+    radial-gradient(circle at 38% 32%, color-mix(in srgb, #f5c77a 44%, transparent) 0 12%, transparent 56%),
+    radial-gradient(ellipse at 68% 68%, color-mix(in srgb, var(--accent) 32%, transparent) 0 10%, transparent 54%);
+  filter: url('#ink-edge') blur(.8px);
+  transform-origin: 0 50%;
+  animation: ink-cloud 1.1s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 @keyframes title-color-wash {
   0% { text-shadow: none; }
-  35% { text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 36%, transparent); }
-  100% { text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 15%, transparent); }
+  35% { text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 24%, transparent); }
+  100% { text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 10%, transparent); }
+}
+
+@keyframes ink-cloud {
+  0% { opacity: .66; transform: translateX(-10px) scale(.16, .35); }
+  48% { opacity: .48; transform: translateX(8px) scale(.86, 1); }
+  100% { opacity: 0; transform: translateX(28px) scale(1.42, .82); }
 }
 
 @keyframes word-splash {
   0% {
     background-size: 38% 46%, 30% 38%, 100% 100%;
-    transform: rotate(0deg);
   }
-  42% { transform: rotate(var(--splash-tilt)); }
   100% {
     background-size: 92% 112%, 74% 92%, 100% 100%;
-    transform: rotate(0deg);
   }
 }
 

@@ -19,6 +19,8 @@ if (nameDot && honors && homeTitle && nameWord) {
   let clickCount = 0;
   let exploded = false;
   let springFrame = 0;
+  let currentScale = 1;
+  let currentAngle = 0;
 
   const revealHonors = () => {
     honors.hidden = false;
@@ -38,26 +40,56 @@ if (nameDot && honors && homeTitle && nameWord) {
     const originX = dotRect.left - titleRect.left + dotRect.width / 2;
     const originY = dotRect.top - titleRect.top + dotRect.height / 2;
     const colors = ['var(--accent)', 'var(--ink)', '#f5c77a', '#f0a26f'];
+    const particles = [];
 
     for (let index = 0; index < 18; index += 1) {
       const particle = document.createElement('i');
       const angle = (Math.PI * 2 * index / 18) + (Math.random() - .5) * .28;
-      const distance = 28 + Math.random() * 82;
+      const speed = 2.2 + Math.random() * 3.2;
       particle.className = 'name-burst-particle';
       particle.style.left = `${originX}px`;
       particle.style.top = `${originY}px`;
-      particle.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
-      particle.style.setProperty('--dy', `${Math.sin(angle) * distance - 18}px`);
-      particle.style.setProperty('--gravity', `${26 + Math.random() * 44}px`);
-      particle.style.setProperty('--spin', `${-180 + Math.random() * 360}deg`);
       particle.style.setProperty('--particle-size', `${2 + Math.random() * 4}px`);
       particle.style.setProperty('--particle-color', colors[index % colors.length]);
-      particle.style.setProperty('--particle-delay', `${Math.random() * 60}ms`);
       layer.appendChild(particle);
+      particles.push({
+        element: particle,
+        x: 0,
+        y: 0,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - (1 + Math.random() * 1.8),
+        gravity: .12 + Math.random() * .1,
+        drag: .975 + Math.random() * .012,
+        rotation: Math.random() * 360,
+        spin: -7 + Math.random() * 14,
+        age: 0,
+        life: 620 + Math.random() * 420,
+      });
     }
     homeTitle.appendChild(layer);
-    // The layer itself has no animation, so clean it up after its particles land.
-    window.setTimeout(() => layer.remove(), 1100);
+    let last = performance.now();
+    const animateParticles = now => {
+      const delta = Math.min(32, now - last) / 16.667;
+      last = now;
+      let active = 0;
+      particles.forEach(particle => {
+        particle.age += delta * 16.667;
+        const progress = particle.age / particle.life;
+        if (progress >= 1) return;
+        active += 1;
+        particle.vx *= particle.drag ** delta;
+        particle.vy = particle.vy * (particle.drag ** delta) + particle.gravity * delta;
+        particle.x += particle.vx * delta;
+        particle.y += particle.vy * delta;
+        particle.rotation += particle.spin * delta;
+        const fade = progress < .12 ? progress / .12 : 1 - ((progress - .12) / .88);
+        particle.element.style.opacity = Math.max(0, fade).toFixed(3);
+        particle.element.style.transform = `translate3d(${particle.x.toFixed(2)}px, ${particle.y.toFixed(2)}px, 0) rotate(${particle.rotation.toFixed(1)}deg) scale(${(1 - progress * .72).toFixed(3)})`;
+      });
+      if (active) requestAnimationFrame(animateParticles);
+      else layer.remove();
+    };
+    requestAnimationFrame(animateParticles);
   };
 
   const explode = () => {
@@ -73,7 +105,6 @@ if (nameDot && honors && homeTitle && nameWord) {
     nameWord.style.setProperty('--splash-y', `${38 + Math.random() * 26}%`);
     nameWord.style.setProperty('--splash-x-two', `${48 + Math.random() * 35}%`);
     nameWord.style.setProperty('--splash-y-two', `${28 + Math.random() * 46}%`);
-    nameWord.style.setProperty('--splash-tilt', `${-8 + Math.random() * 16}deg`);
     createBurst();
     revealHonors();
     window.setTimeout(() => { nameDot.hidden = true; }, 620);
@@ -81,9 +112,9 @@ if (nameDot && honors && homeTitle && nameWord) {
 
   const springDot = (targetScale, stretchX, stretchY, rotation) => {
     cancelAnimationFrame(springFrame);
-    let scale = 1;
+    let scale = currentScale;
     let velocity = 0;
-    let angle = 0;
+    let angle = currentAngle;
     let angleVelocity = 0;
     const tick = () => {
       velocity += (targetScale - scale) * .18;
@@ -94,7 +125,11 @@ if (nameDot && honors && homeTitle && nameWord) {
       angle += angleVelocity;
       const wobble = 1 + Math.sin(scale * 9) * .035;
       nameDot.style.transform = `scale(${(scale * stretchX * wobble).toFixed(3)}, ${(scale * stretchY / wobble).toFixed(3)}) rotate(${angle.toFixed(2)}deg)`;
+      currentScale = scale;
+      currentAngle = angle;
       if (Math.abs(targetScale - scale) < .006 && Math.abs(velocity) < .006 && Math.abs(rotation - angle) < .08) {
+        currentScale = targetScale;
+        currentAngle = 0;
         nameDot.style.transform = `scale(${targetScale * stretchX}, ${targetScale * stretchY}) rotate(0deg)`;
         return;
       }
