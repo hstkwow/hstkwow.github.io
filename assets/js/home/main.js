@@ -55,86 +55,159 @@ if (nameDot && honors && homeTitle && nameWord && inkCanvas) {
     };
     const accentRgb = parseColor(accent);
     const goldRgb = [245, 199, 122];
-    const shape = () => Array.from({ length: 16 }, () => .8 + Math.random() * .4);
-    const drops = [];
-    for (let index = 0; index < 20; index += 1) {
-      const angle = (Math.PI * 2 * index / 20) + (Math.random() - .5) * .32;
-      const speed = 48 + Math.random() * 110;
-      drops.push({
-        x: originX,
-        y: originY,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - (16 + Math.random() * 34),
-        gravity: 84 + Math.random() * 58,
-        drag: .94 + Math.random() * .035,
-        radius: 1.4 + Math.random() * 3.8,
-        growth: 2 + Math.random() * 6,
-        rotation: Math.random() * Math.PI,
-        spin: (-1.5 + Math.random() * 3),
-        age: 0,
-        life: 680 + Math.random() * 720,
-        color: index % 4 === 0 ? goldRgb : accentRgb,
-        shape: shape(),
-      });
+    const wordRect = nameWord.getBoundingClientRect();
+    const wordX = wordRect.left - titleRect.left;
+    const wordY = wordRect.top - titleRect.top;
+    const wordStyle = getComputedStyle(nameWord);
+    const font = wordStyle.font || `${wordStyle.fontWeight} ${wordStyle.fontSize} ${wordStyle.fontFamily}`;
+
+    // The ink front is computed on a small paper-like grid. Every cell has a
+    // slightly different cost, so the front branches and slows down naturally.
+    const cellSize = Math.max(4, Math.round(Math.min(width, height) / 20));
+    const cols = Math.ceil(width / cellSize);
+    const rows = Math.ceil(height / cellSize);
+    const total = cols * rows;
+    const costs = new Float32Array(total);
+    const distances = new Float32Array(total);
+    distances.fill(Number.POSITIVE_INFINITY);
+    const textMask = document.createElement('canvas');
+    textMask.width = inkCanvas.width;
+    textMask.height = inkCanvas.height;
+    const maskContext = textMask.getContext('2d');
+    maskContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+    maskContext.fillStyle = '#fff';
+    maskContext.font = font;
+    maskContext.textBaseline = 'top';
+    maskContext.fillText(nameWord.textContent.trim(), wordX, wordY - Math.max(0, parseFloat(wordStyle.fontSize) * .04));
+
+    const textPixels = maskContext.getImageData(0, 0, inkCanvas.width, inkCanvas.height).data;
+    const textCells = [];
+    for (let y = 0; y < rows; y += 1) {
+      for (let x = 0; x < cols; x += 1) {
+        const index = y * cols + x;
+        costs[index] = .76 + Math.random() * .55;
+        const px = Math.min(inkCanvas.width - 1, Math.floor((x * cellSize + cellSize * .5) * dpr));
+        const py = Math.min(inkCanvas.height - 1, Math.floor((y * cellSize + cellSize * .5) * dpr));
+        const alpha = textPixels[(py * inkCanvas.width + px) * 4 + 3];
+        if (alpha > 20) textCells.push(index);
+      }
     }
 
-    const drawBlob = (x, y, radius, color, alpha, jitter, rotation = 0) => {
-      context.save();
-      context.translate(x, y);
-      context.rotate(rotation);
-      context.beginPath();
-      jitter.forEach((factor, index) => {
-        const angle = (Math.PI * 2 * index) / jitter.length;
-        const wobble = factor * radius * (1 + Math.sin(index * 2.7 + radius * .08) * .08);
-        const pointX = Math.cos(angle) * wobble;
-        const pointY = Math.sin(angle) * wobble;
-        if (index === 0) context.moveTo(pointX, pointY);
-        else context.lineTo(pointX, pointY);
+    const startX = Math.max(0, Math.min(cols - 1, Math.floor(originX / cellSize)));
+    const startY = Math.max(0, Math.min(rows - 1, Math.floor(originY / cellSize)));
+    const start = startY * cols + startX;
+    const heap = [];
+    const push = node => {
+      heap.push(node);
+      let index = heap.length - 1;
+      while (index > 0) {
+        const parent = (index - 1) >> 1;
+        if (heap[parent].distance <= heap[index].distance) break;
+        [heap[parent], heap[index]] = [heap[index], heap[parent]];
+        index = parent;
+      }
+    };
+    const pop = () => {
+      const first = heap[0];
+      const last = heap.pop();
+      if (heap.length && last) {
+        heap[0] = last;
+        let index = 0;
+        while (true) {
+          const left = index * 2 + 1;
+          const right = left + 1;
+          let smallest = index;
+          if (left < heap.length && heap[left].distance < heap[smallest].distance) smallest = left;
+          if (right < heap.length && heap[right].distance < heap[smallest].distance) smallest = right;
+          if (smallest === index) break;
+          [heap[index], heap[smallest]] = [heap[smallest], heap[index]];
+          index = smallest;
+        }
+      }
+      return first;
+    };
+    distances[start] = 0;
+    push({ index: start, distance: 0 });
+    while (heap.length) {
+      const current = pop();
+      if (!current || current.distance !== distances[current.index]) continue;
+      const x = current.index % cols;
+      const y = Math.floor(current.index / cols);
+      const neighbors = [[x - 1, y, .9], [x + 1, y, .9], [x, y - 1, 1.14], [x, y + 1, 1.14]];
+      neighbors.forEach(([nextX, nextY, directionCost]) => {
+        if (nextX < 0 || nextX >= cols || nextY < 0 || nextY >= rows) return;
+        const next = nextY * cols + nextX;
+        const distance = current.distance + costs[next] * directionCost;
+        if (distance < distances[next]) {
+          distances[next] = distance;
+          push({ index: next, distance });
+        }
       });
-      context.closePath();
-      context.fillStyle = `rgba(${color.join(',')}, ${alpha})`;
-      context.fill();
-      context.restore();
+    }
+    const maxDistance = Math.max(...textCells.map(index => distances[index]).filter(Number.isFinite), 1);
+    const paint = document.createElement('canvas');
+    paint.width = inkCanvas.width;
+    paint.height = inkCanvas.height;
+    const paintContext = paint.getContext('2d');
+    paintContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const drawCell = (x, y, radius, color, alpha) => {
+      const wobble = .82 + Math.random() * .34;
+      paintContext.beginPath();
+      paintContext.ellipse(x * cellSize + cellSize * .5, y * cellSize + cellSize * .5, radius * wobble, radius * (1.02 - wobble * .12), Math.random() * Math.PI, 0, Math.PI * 2);
+      paintContext.fillStyle = `rgba(${color.join(',')}, ${alpha})`;
+      paintContext.fill();
     };
 
-    let last = performance.now();
-    let elapsed = 0;
+    const startedAt = performance.now();
+    const soakDuration = 1700;
     const animateInk = now => {
-      const frameTime = Number.isFinite(now) ? now : performance.now();
-      const delta = Math.max(0, Math.min(34, frameTime - last)) / 1000;
-      last = frameTime;
-      elapsed += delta * 1000;
+      const elapsed = Math.max(0, (Number.isFinite(now) ? now : performance.now()) - startedAt);
+      const normalized = Math.min(1, elapsed / soakDuration);
+      const front = Math.sqrt(normalized) * maxDistance;
       context.clearRect(0, 0, width, height);
-      const spread = Math.min(1, elapsed / 920);
-      const stainRadius = 5 + Math.sqrt(spread) * 46;
-      const halo = context.createRadialGradient(originX, originY, 0, originX, originY, stainRadius * 1.8);
-      halo.addColorStop(0, `rgba(${accentRgb.join(',')}, ${.2 * (1 - spread * .35)})`);
-      halo.addColorStop(.55, `rgba(${accentRgb.join(',')}, ${.08 * (1 - spread)})`);
+
+      const haloRadius = cellSize * (2.1 + front * .45);
+      const halo = context.createRadialGradient(originX, originY, 0, originX, originY, haloRadius);
+      halo.addColorStop(0, `rgba(${accentRgb.join(',')}, ${.12 * (1 - normalized * .45)})`);
+      halo.addColorStop(.5, `rgba(${accentRgb.join(',')}, ${.035 * (1 - normalized * .25)})`);
       halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
       context.fillStyle = halo;
       context.beginPath();
-      context.arc(originX, originY, stainRadius * 1.8, 0, Math.PI * 2);
+      context.arc(originX, originY, haloRadius, 0, Math.PI * 2);
       context.fill();
-      drawBlob(originX, originY, stainRadius, accentRgb, .18 * (1 - spread * .68), shape(), elapsed * .001);
-      let active = false;
-      drops.forEach(drop => {
-        drop.age += delta * 1000;
-        const progress = drop.age / drop.life;
-        if (progress >= 1) return;
-        active = true;
-        drop.vx *= drop.drag ** (delta * 60);
-        drop.vy = drop.vy * (drop.drag ** (delta * 60)) + drop.gravity * delta;
-        drop.x += drop.vx * delta;
-        drop.y += drop.vy * delta;
-        drop.rotation += drop.spin * delta;
-        const fade = progress < .08 ? progress / .08 : 1 - ((progress - .08) / .92);
-        drawBlob(drop.x, drop.y, drop.radius + drop.growth * progress, drop.color, Math.max(0, fade) * .72, drop.shape, drop.rotation);
+
+      paintContext.clearRect(0, 0, width, height);
+      const textAlpha = normalized < .42 ? 0 : Math.min(.92, ((normalized - .42) / .58) ** 1.25);
+      if (textAlpha > 0) {
+        paintContext.fillStyle = `rgb(${accentRgb.join(',')})`;
+        paintContext.globalAlpha = textAlpha;
+        paintContext.font = font;
+        paintContext.textBaseline = 'top';
+        paintContext.fillText(nameWord.textContent.trim(), wordX, wordY - Math.max(0, parseFloat(wordStyle.fontSize) * .04));
+        paintContext.globalAlpha = 1;
+      }
+      textCells.forEach(index => {
+        const distance = distances[index];
+        if (!Number.isFinite(distance) || distance > front + 2.2) return;
+        const x = index % cols;
+        const y = Math.floor(index / cols);
+        const edge = distance > front;
+        const wetness = edge ? Math.max(.16, 1 - (distance - front) / 2.2) : .9 + Math.random() * .1;
+        const color = Math.random() < .13 ? goldRgb : accentRgb;
+        drawCell(x, y, cellSize * (edge ? .86 : 1.08), color, wetness);
       });
-      if (active || elapsed < 980) requestAnimationFrame(animateInk);
+      paintContext.save();
+      paintContext.setTransform(1, 0, 0, 1, 0, 0);
+      paintContext.globalCompositeOperation = 'destination-in';
+      paintContext.drawImage(textMask, 0, 0);
+      paintContext.restore();
+      context.drawImage(paint, 0, 0);
+
+      if (normalized < 1) requestAnimationFrame(animateInk);
       else {
-        context.clearRect(0, 0, width, height);
-        inkCanvas.hidden = true;
+        homeTitle.classList.add('name-ink-settled');
         inkCanvas.style.opacity = '0';
+        window.setTimeout(() => { inkCanvas.hidden = true; }, 220);
       }
     };
     requestAnimationFrame(animateInk);

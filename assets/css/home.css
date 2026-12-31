@@ -92,7 +92,7 @@
   height: 100%;
   pointer-events: none;
   opacity: 0;
-  z-index: 0;
+  z-index: 2;
   overflow: visible;
 }
 
@@ -103,7 +103,7 @@
   color: var(--ink);
 }
 
-.name-dot { position: relative; z-index: 2; }
+.name-dot { position: relative; z-index: 3; }
 
 .home h1.name-bursting {
   animation: title-color-wash .9s ease-out both;
@@ -111,31 +111,31 @@
 
 .home h1.name-bursting .name-word {
   color: transparent;
+  background: none;
+  -webkit-text-fill-color: transparent;
+}
+
+.home h1.name-ink-settled .name-word {
+  color: var(--accent);
   background-image:
-    radial-gradient(ellipse at var(--splash-x) var(--splash-y), color-mix(in srgb, var(--accent) 92%, transparent) 0%, color-mix(in srgb, var(--accent) 62%, transparent) 22%, transparent 52%),
-    radial-gradient(ellipse at var(--splash-x-two) var(--splash-y-two), color-mix(in srgb, #f5c77a 72%, transparent) 0%, color-mix(in srgb, #f5c77a 20%, transparent) 24%, transparent 45%),
-    linear-gradient(var(--ink), var(--ink));
-  background-size: 92% 112%, 74% 92%, 100% 100%;
-  background-repeat: no-repeat;
-  background-position: 0 0, 0 0, 0 0;
+    radial-gradient(ellipse at 24% 62%, color-mix(in srgb, #f5c77a 55%, transparent), transparent 33%),
+    radial-gradient(ellipse at 76% 32%, color-mix(in srgb, var(--accent) 88%, transparent), transparent 42%),
+    linear-gradient(105deg, color-mix(in srgb, var(--accent) 78%, #f5c77a), var(--accent) 52%, color-mix(in srgb, var(--accent) 72%, #b54f42));
   -webkit-background-clip: text;
   background-clip: text;
-  animation: word-splash .9s cubic-bezier(.22, 1, .36, 1) both;
+  -webkit-text-fill-color: transparent;
+  animation: ink-settle .42s ease-out both;
+}
+
+@keyframes ink-settle {
+  from { filter: blur(1.5px); opacity: .78; }
+  to { filter: blur(0); opacity: 1; }
 }
 
 @keyframes title-color-wash {
   0% { text-shadow: none; }
   35% { text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 24%, transparent); }
   100% { text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 10%, transparent); }
-}
-
-@keyframes word-splash {
-  0% {
-    background-size: 38% 46%, 30% 38%, 100% 100%;
-  }
-  100% {
-    background-size: 92% 112%, 74% 92%, 100% 100%;
-  }
 }
 
 .home-role {
