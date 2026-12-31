@@ -201,7 +201,9 @@ if (nameDot && honors && homeTitle && nameWord && inkCanvas) {
       paintContext.globalCompositeOperation = 'destination-in';
       paintContext.drawImage(textMask, 0, 0);
       paintContext.restore();
-      context.drawImage(paint, 0, 0);
+      // The offscreen layer is DPR-sized. Give drawImage the CSS-space
+      // destination size so Retina displays do not scale it twice.
+      context.drawImage(paint, 0, 0, width, height);
 
       if (normalized < 1) requestAnimationFrame(animateInk);
       else {
