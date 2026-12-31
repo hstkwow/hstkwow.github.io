@@ -128,12 +128,45 @@
   100% { opacity: 0; transform: translate3d(var(--dx), calc(var(--dy) + var(--gravity)), 0) scale(.12) rotate(var(--spin)); }
 }
 
-.home h1.name-bursting { color: var(--accent); animation: title-color-wash .9s ease-out both; }
+.name-word {
+  display: inline-block;
+  color: var(--ink);
+}
+
+.home h1.name-bursting {
+  animation: title-color-wash .9s ease-out both;
+}
+
+.home h1.name-bursting .name-word {
+  color: transparent;
+  background-image:
+    radial-gradient(ellipse at var(--splash-x) var(--splash-y), color-mix(in srgb, var(--accent) 92%, transparent) 0%, color-mix(in srgb, var(--accent) 62%, transparent) 22%, transparent 52%),
+    radial-gradient(ellipse at var(--splash-x-two) var(--splash-y-two), color-mix(in srgb, #f5c77a 72%, transparent) 0%, color-mix(in srgb, #f5c77a 20%, transparent) 24%, transparent 45%),
+    linear-gradient(var(--ink), var(--ink));
+  background-size: 92% 112%, 74% 92%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: word-splash .9s cubic-bezier(.22, 1, .36, 1) both;
+}
 
 @keyframes title-color-wash {
-  0% { color: var(--ink); text-shadow: none; }
-  35% { color: var(--accent); text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 36%, transparent); }
-  100% { color: var(--accent); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 15%, transparent); }
+  0% { text-shadow: none; }
+  35% { text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 36%, transparent); }
+  100% { text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 15%, transparent); }
+}
+
+@keyframes word-splash {
+  0% {
+    background-size: 38% 46%, 30% 38%, 100% 100%;
+    transform: rotate(0deg);
+  }
+  42% { transform: rotate(var(--splash-tilt)); }
+  100% {
+    background-size: 92% 112%, 74% 92%, 100% 100%;
+    transform: rotate(0deg);
+  }
 }
 
 .home-role {

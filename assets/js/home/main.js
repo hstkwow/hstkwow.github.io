@@ -14,7 +14,8 @@ onEnter([...document.querySelectorAll('.home-section:not([hidden])')]);
 const nameDot = document.querySelector('.name-dot');
 const honors = document.getElementById('honors-awards');
 const homeTitle = document.getElementById('home-title');
-if (nameDot && honors && homeTitle) {
+const nameWord = homeTitle?.querySelector('.name-word');
+if (nameDot && honors && homeTitle && nameWord) {
   let clickCount = 0;
   let exploded = false;
 
@@ -65,6 +66,11 @@ if (nameDot && honors && homeTitle) {
     nameDot.disabled = true;
     nameDot.setAttribute('aria-hidden', 'true');
     homeTitle.classList.add('name-bursting');
+    nameWord.style.setProperty('--splash-x', `${85 + Math.random() * 18}%`);
+    nameWord.style.setProperty('--splash-y', `${38 + Math.random() * 26}%`);
+    nameWord.style.setProperty('--splash-x-two', `${48 + Math.random() * 35}%`);
+    nameWord.style.setProperty('--splash-y-two', `${28 + Math.random() * 46}%`);
+    nameWord.style.setProperty('--splash-tilt', `${-8 + Math.random() * 16}deg`);
     createBurst();
     revealHonors();
     window.setTimeout(() => { nameDot.hidden = true; }, 620);
